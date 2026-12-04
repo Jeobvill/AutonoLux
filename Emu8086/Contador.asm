@@ -112,7 +112,7 @@ ContadorRedibujar:
     CALL DibujarContador
     CALL PintarDatosContador
     CALL EscribirSieteSegmentos
-    RASTREO
+    CALL EsperarTeclaOBoton
     CMP AL,27
     JNE ContadorOtraTecla
     CERRAR_ARCHIVO ID
@@ -137,6 +137,10 @@ ContadorSale:
     JMP ContadorRedibujar
 ContadorBotones:
     CALL LeerBotones
+ContadorSoltarBotones:
+    CALL BotonesPulsados
+    CMP AL,0
+    JNE ContadorSoltarBotones
     JMP ContadorRedibujar
 ContadorReiniciar:
     CALL ReiniciarContador
@@ -387,7 +391,7 @@ VisitaEscribirSala:
     RET
 RegistrarVisita ENDP
 
-LeerBotones PROC
+BotonesPulsados PROC
     MOV DX,2080h
     IN AL,DX
     CMP AL,128
@@ -415,6 +419,26 @@ BotonSinBit3:
     SUB AL,4
 BotonSinBit2:
     MOV BotonesLeidos,AL
+    RET
+BotonesPulsados ENDP
+
+EsperarTeclaOBoton PROC
+EsperaBotonCiclo:
+    MOV AH,1
+    INT 16H
+    JNZ EsperaHayTecla
+    CALL BotonesPulsados
+    CMP AL,0
+    JE EsperaBotonCiclo
+    MOV AL,'B'
+    RET
+EsperaHayTecla:
+    RASTREO
+    RET
+EsperarTeclaOBoton ENDP
+
+LeerBotones PROC
+    CALL BotonesPulsados
     CMP AL,1
     JE BotonEntra
     CMP AL,3

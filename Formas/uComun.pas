@@ -120,6 +120,29 @@ begin
   ForceDirectories(RaizDatos + 'Jesus');
 end;
 
+{ Pone en cero las 6 zonas de mapa.txt (igual que LiberarZonasMapa de Contador.asm) }
+procedure LimpiarMapa(const Ruta: string);
+const
+  PERSONAS: array[0..5] of Integer = (872, 896, 920, 1262, 1286, 1310);
+var
+  F: TFileStream;
+  i: Integer;
+begin
+  F := TFileStream.Create(Ruta, fmOpenReadWrite);
+  try
+    if F.Size > 1313 then
+      for i := 0 to 5 do
+      begin
+        F.Position := PERSONAS[i];
+        F.WriteBuffer(AnsiString('000')[1], 3);
+        F.Position := PERSONAS[i] - 5;
+        F.WriteBuffer(AnsiString(' ')[1], 1);
+      end;
+  finally
+    F.Free;
+  end;
+end;
+
 { Al abrir AutonoLux todo empieza en cero. Lo de la sesion anterior (sala, zonas, luces,
   temperatura y acumulados) se guarda al final de Historial\<archivo>, separado por una linea
   con la fecha, y el archivo vivo se borra. Los programas de Emu lo vuelven a crear. }
@@ -153,7 +176,15 @@ begin
         Viejo.Free;
         Historia.Free;
       end;
-      SysUtils.DeleteFile(RutaArchivo(ARCHIVOS[i]));
+      { Los .asm abren estos archivos sin crearlos (si faltan, emu8086 muestra "file does not
+        exist"), por eso no se borran: iluminacion y visitantes quedan vacios y en mapa solo se
+        ponen en cero las personas y las marcas de zona. }
+      if (ARCHIVOS[i] = 'iluminacion.txt') or (ARCHIVOS[i] = 'visitantes.txt') then
+        TFileStream.Create(RutaArchivo(ARCHIVOS[i]), fmCreate).Free
+      else if ARCHIVOS[i] = 'mapa.txt' then
+        LimpiarMapa(RutaArchivo(ARCHIVOS[i]))
+      else
+        SysUtils.DeleteFile(RutaArchivo(ARCHIVOS[i]));
     end;
 end;
 

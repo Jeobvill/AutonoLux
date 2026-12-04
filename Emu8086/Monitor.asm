@@ -40,7 +40,6 @@ Temperatura       DB 0
 AlertaTemp        DB 0
 AlertaRegistrada  DB 0
 ModoPrueba        DB 0
-SegAnterior       DB 0
 AhoraHora         DB 0
 AhoraMinuto       DB 0
 CambioOcupada     DB 0
@@ -124,26 +123,10 @@ MonitorAbierto:
     LEER_ARCHIVO 1872,BufferMonitor,ID
     JC ErrorAlLeerMonitor
     CERRAR_ARCHIVO ID
-    MOV AH,2Ch
-    INT 21H
-    MOV SegAnterior,DH
     CALL DibujarMonitor
     CALL PintarDatosEnVivo
 MonitorEsperar:
-    CALL RegularTermometro
-    MOV AH,1
-    INT 16H
-    JNZ MonitorHayTecla
-    MOV AH,2Ch
-    INT 21H
-    CMP DH,SegAnterior
-    JE MonitorEsperar
-    MOV SegAnterior,DH
-    CALL PintarDatosEnVivo
-    JMP MonitorEsperar
-MonitorHayTecla:
-    MOV AH,0
-    INT 16H
+    RASTREO
     CMP AL,27
     JE MonitorSalir
     CMP AL,'R'
@@ -153,6 +136,9 @@ MonitorHayTecla:
     JMP MonitorEsperar
 MonitorPrueba:
     XOR ModoPrueba,1
+    MOV AL,ModoPrueba
+    MOV DX,127
+    OUT DX,AL
 MonitorRefrescar:
     CALL DibujarMonitor
     CALL PintarDatosEnVivo
@@ -703,23 +689,8 @@ RegularTermometro PROC
     MOV Temperatura,AL
     MOV AlertaTemp,0
     CMP AL,35
-    JC TemperaturaSinAlerta
-    MOV AlertaTemp,1
-TemperaturaSinAlerta:
-    CMP ModoPrueba,1
-    JE CalentadorEncender
-    CMP AL,22
-    JC CalentadorEncender
-    CMP AL,24
     JC FinRegularTermometro
-    MOV AL,0
-    MOV DX,127
-    OUT DX,AL
-    RET
-CalentadorEncender:
-    MOV AL,1
-    MOV DX,127
-    OUT DX,AL
+    MOV AlertaTemp,1
 FinRegularTermometro:
     RET
 RegularTermometro ENDP

@@ -23,6 +23,11 @@ ModoGlobal        DB 'A'
 ZonaSeleccionada  DB 9
 ZonaActual        DB 0
 SwitchesLeidos    DB 0
+SwitchesActuales  DB 0
+SwitchesAntes     DB 0
+SwitchesTemp      DB 0
+EstaEncendido     DB 0
+EstabaEncendido   DB 0
 PesoDeZona        DB 1,2,4,8,16,32
 RenglonDeZona     DB 11,11,11,16,16,16
 ColumnaDeMarca    DB 8,32,56,8,32,56
@@ -122,6 +127,9 @@ MapaAbierto:
     JC ErrorAlLeerMapa
     CERRAR_ARCHIVO ID
     CALL CargarOcupacion
+    CALL ReducirSwitches
+    MOV AL,SwitchesLeidos
+    MOV SwitchesAntes,AL
     CALL DibujarMapa
 MapaEsperarTecla:
     CALL ActualizarMapa
@@ -363,8 +371,7 @@ AutomaticoZonaVacia:
     RET
 AplicarModoAutomatico ENDP
 
-LeerSwitches PROC
-    MOV Bloqueado,0
+ReducirSwitches PROC
     MOV DX,2084h
     IN AL,DX
     CMP AL,128
@@ -376,13 +383,39 @@ SwitchSinBit7:
     SUB AL,64
 SwitchSinBit6:
     MOV SwitchesLeidos,AL
+    RET
+ReducirSwitches ENDP
+
+LeerSwitches PROC
+    MOV Bloqueado,0
+    CALL ReducirSwitches
+    MOV AL,SwitchesLeidos
+    MOV SwitchesActuales,AL
+    MOV AL,SwitchesAntes
+    MOV SwitchesTemp,AL
     MOV BX,5
 SwitchSiguienteZona:
+    MOV EstaEncendido,0
     MOV AL,SwitchesLeidos
     CMP AL,PesoDeZona[BX]
-    JC SwitchApagado
+    JC SwitchAhoraApagado
     SUB AL,PesoDeZona[BX]
     MOV SwitchesLeidos,AL
+    MOV EstaEncendido,1
+SwitchAhoraApagado:
+    MOV EstabaEncendido,0
+    MOV AL,SwitchesTemp
+    CMP AL,PesoDeZona[BX]
+    JC SwitchAntesApagado
+    SUB AL,PesoDeZona[BX]
+    MOV SwitchesTemp,AL
+    MOV EstabaEncendido,1
+SwitchAntesApagado:
+    MOV AL,EstaEncendido
+    CMP AL,EstabaEncendido
+    JE SwitchSiguiente
+    CMP AL,0
+    JE SwitchApagado
     CMP OcupacionPorZona[BX],0
     JNE SwitchSiguiente
     CALL ContarEnZonas
@@ -404,6 +437,8 @@ SwitchSiguiente:
     SUB BX,1
     JMP SwitchSiguienteZona
 FinLeerSwitches:
+    MOV AL,SwitchesActuales
+    MOV SwitchesAntes,AL
     RET
 LeerSwitches ENDP
 

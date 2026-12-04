@@ -34,6 +34,8 @@ RenglonActual          DB 0
 ErrorDeArchivo         DB 0
 
 ComandoRobot           DB 0
+DatoRobot              DB 0
+PasosRobot             DB 0
 TipoDeEvento           DB 'M'
 ZonaDelEvento          DB '1'
 LongitudEvento         DW 0
@@ -543,8 +545,9 @@ RondaDelRobot PROC
 RondaHayLugar:
     MOV TipoDeEvento,'R'
     MOV ZonaDelEvento,'1'
+    MOV PasosRobot,0
     IMPCAD_COLOR MensajeRondaEnCurso,36,21,3,0,0,1Eh
-RondaSiguienteZona:
+RondaSiguientePaso:
     MOV AH,1
     INT 16H
     JZ RondaSinTecla
@@ -553,25 +556,42 @@ RondaSiguienteZona:
     CMP AL,27
     JE RondaCancelada
 RondaSinTecla:
+    ADD PasosRobot,1
+    CMP PasosRobot,150
+    JE RondaTerminada
     MOV AL,4
     CALL EnviarComandoRobot
     MOV DX,10
     IN AL,DX
+    MOV DatoRobot,AL
     CMP AL,255
-    JNE RondaAvanzar
-    MOV AL,3
-    CALL EnviarComandoRobot
-RondaAvanzar:
+    JE RondaGirar
+    CMP AL,8
+    JE RondaLampara
+    CMP AL,7
+    JE RondaLampara
     MOV AL,1
     CALL EnviarComandoRobot
+    MOV DX,11
+    IN AL,DX
+    CMP AL,4
+    JC RondaSiguientePaso
+RondaGirar:
+    MOV AL,3
+    CALL EnviarComandoRobot
+    JMP RondaSiguientePaso
+RondaLampara:
+    CMP DatoRobot,8
+    JNE RondaRegistrar
     MOV AL,5
     CALL EnviarComandoRobot
+RondaRegistrar:
     CALL AgregarEventoABitacora
-    MOV AL,6
-    CALL EnviarComandoRobot
     ADD ZonaDelEvento,1
     CMP ZonaDelEvento,'7'
-    JNE RondaSiguienteZona
+    JE RondaTerminada
+    JMP RondaGirar
+RondaTerminada:
     MOV TipoDeEvento,'M'
     CALL CargarBitacora
     IMPCAD_COLOR MensajeRondaTerminada,57,21,3,0,0,1Ah

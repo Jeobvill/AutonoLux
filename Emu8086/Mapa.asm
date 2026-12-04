@@ -3,7 +3,7 @@
 ; Guardar como: Mapa.asm
 ; Pantalla: Mapa de la biblioteca (Dot Matrix, Switches y LEDs). Lee y actualiza mapa.txt.
 ; Programa independiente: se compila a Mapa.exe (emu8086).
-; Necesita Biblioteca.txt en la misma carpeta.
+; Necesita Biblioteca.txt y Sincronia.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 INCLUDE Biblioteca.txt
@@ -125,7 +125,7 @@ MapaAbierto:
     CALL DibujarMapa
 MapaEsperarTecla:
     CALL ActualizarMapa
-    RASTREO
+    CALL EsperarTecla
     CMP AL,27
     JE MapaSalir
     CMP AL,'S'
@@ -544,5 +544,7 @@ SumarUnidades:
     ADD TextoNumero+2,AL
     RET
 ConvertirATexto ENDP
+
+INCLUDE Sincronia.asm
 
 END Inicio

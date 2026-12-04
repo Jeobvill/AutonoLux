@@ -5,7 +5,7 @@
 ; mapa.txt, iluminacion.txt y config.txt. Escribe ocupada.txt y temperatura.txt.
 ; Si hay alerta de temperatura, la agrega a bitacora.txt.
 ; Programa independiente: se compila a Monitor.exe (emu8086).
-; Necesita Biblioteca.txt en la misma carpeta.
+; Necesita Biblioteca.txt, Sincronia.asm y EstadoLuces.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 #start=thermometer.exe#
@@ -45,6 +45,10 @@ AhoraMinuto       DB 0
 CambioOcupada     DB 0
 BytesLeidos       DW 0
 MinutosInicio     DW 0
+PlantillaLuz      DB "Zona 1 modo A luz 0 int 100%",13,10
+BufferLogIlum     DB 1800 DUP(0)
+BytesLog          DW 0
+PosLog            DW 0
 MinutosTemp       DW 0
 TextoSala         DB "000"
 TextoNum3         DB "000"
@@ -123,13 +127,18 @@ ControlMonitor PROC
     CALL DibujarMonitor
     CALL PintarDatosEnVivo
 MonitorEsperar:
-    RASTREO
+    CALL EsperarTecla
     CMP AL,27
     JE MonitorSalir
+    CMP AL,0
+    JE MonitorActualizar
     CMP AL,'R'
     JE MonitorRefrescar
     CMP AL,'A'
     JE MonitorPrueba
+    JMP MonitorEsperar
+MonitorActualizar:
+    CALL PintarDatosEnVivo
     JMP MonitorEsperar
 MonitorPrueba:
     XOR ModoPrueba,1
@@ -354,31 +363,21 @@ FinLeerMapa:
 LeerMapa ENDP
 
 LeerLuces PROC
-    MOV BP,0
-ApagarLuzZona:
-    MOV BX,BP
-    MOV LuzZona[BX],0
-    ADD BP,1
-    CMP BP,6
-    JNE ApagarLuzZona
-    ABRIR_ARCHIVO RutaIluminacion,0
-    JC FinLeerLuces
-    LEER_ARCHIVO 180,BufferIlum,ID
-    CERRAR_ARCHIVO ID
+    CALL CargarEstadoLuces
     MOV BP,0
 LuzZonaSiguiente:
     MOV AX,30
     MUL BP
     MOV SI,AX
+    MOV BX,BP
+    MOV LuzZona[BX],0
     CMP BufferIlum[SI+18],'1'
     JNE LuzZonaApagada
-    MOV BX,BP
     MOV LuzZona[BX],1
 LuzZonaApagada:
     ADD BP,1
     CMP BP,6
     JNE LuzZonaSiguiente
-FinLeerLuces:
     RET
 LeerLuces ENDP
 
@@ -769,5 +768,8 @@ CopiarTexto PROC
     JNE CopiarTexto
     RET
 CopiarTexto ENDP
+
+INCLUDE Sincronia.asm
+INCLUDE EstadoLuces.asm
 
 END Inicio

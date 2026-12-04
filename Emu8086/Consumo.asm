@@ -3,9 +3,12 @@
 ; Guardar como: Consumo.asm
 ; Pantalla: Consumo energetico (LED_Display). Lee consumo.txt.
 ; Programa independiente: se compila a Consumo.exe (emu8086).
-; Necesita Biblioteca.txt, Dispositivos.asm y Dispositivos_Datos.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Dispositivos.asm, Dispositivos_Datos.asm, Sincronia.asm y EstadoLuces.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
+#start=led_display.exe#
+#start=stepper_motor.exe#
+
 INCLUDE Biblioteca.txt
 
 .MODEL SMALL
@@ -18,6 +21,13 @@ INCLUDE Biblioteca.txt
     RutaConsumo       DB "C:\AutonoLux\Sergio\consumo.txt",0
     RutaIluminacion   DB "C:\AutonoLux\Jesus\iluminacion.txt",0
     BufferIlum        DB 180 DUP(0)
+    RutaMapa          DB "C:\AutonoLux\Jesus\mapa.txt",0
+    BufferMapa        DB 1872 DUP(0)
+    OffsetsPersonas   DW 872,896,920,1262,1286,1310
+PlantillaLuz      DB "Zona 1 modo A luz 0 int 100%",13,10
+BufferLogIlum     DB 1800 DUP(0)
+BytesLog          DW 0
+PosLog            DW 0
 FilasConsumo      DB "| 1 Recepcion            0          0 %          0 W        AUTO           |"
                   DB "| 2 Lectura Silenciosa   0          0 %          0 W        AUTO           |"
                   DB "| 3 Sala de Computo      0          0 %          0 W        AUTO           |"
@@ -117,10 +127,20 @@ ConsumoAbierto:
     CALL CalcularConsumo
     CALL PintarFilasConsumo
     CALL PintarResultadosConsumo
+    CALL ControlPersianas
 ConsumoEsperarTecla:
-    RASTREO
+    CALL EsperarTecla
     CMP AL,27
+    JE ConsumoSalir
+    CMP AL,0
     JNE ConsumoEsperarTecla
+    CALL LeerConfiguracion
+    CALL LeerIluminacion
+    CALL CalcularConsumo
+    CALL PintarFilasConsumo
+    CALL PintarResultadosConsumo
+    JMP ConsumoEsperarTecla
+ConsumoSalir:
     RET
 ErrorAlLeerConsumo:
     CURSOR 22,3,0
@@ -437,10 +457,8 @@ LeerIluminacion PROC
     MOV mulN2,AX
     MOV restaN1,100
     MOV restaN2,0
-    ABRIR_ARCHIVO RutaIluminacion,0
-    JC FinLeerIlum
-    LEER_ARCHIVO 180,BufferIlum,ID
-    CERRAR_ARCHIVO ID
+    CALL LeerMapaEstado
+    CALL CargarEstadoLuces
     XOR CX,CX
     XOR SI,SI
 ContarZonas:
@@ -518,5 +536,7 @@ FinConvertir:
 ConvertirATexto ENDP
 
 INCLUDE Dispositivos.asm
+INCLUDE Sincronia.asm
+INCLUDE EstadoLuces.asm
 
 END Inicio

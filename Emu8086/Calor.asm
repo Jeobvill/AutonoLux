@@ -3,7 +3,7 @@
 ; Guardar como: Calor.asm
 ; Pantalla: Mapa de calor (Pressure Guage). Lee calor.txt.
 ; Programa independiente: se compila a Calor.exe (emu8086).
-; Necesita Biblioteca.txt en la misma carpeta.
+; Necesita Biblioteca.txt y Sincronia.asm en la misma carpeta.
 ; El Pressure Guage es del Emulation Kit (Virtual Devices > Emulation Kit).
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
@@ -124,9 +124,11 @@ CalorRedibujar:
     CALL DibujarCalor
     CALL PintarPeriodo
 CalorEsperarTecla:
-    RASTREO
+    CALL EsperarTecla
     CMP AL,27
     JE CalorSalir
+    CMP AL,0
+    JE CalorActualizar
     CMP AL,'H'
     JE CalorElegirHoy
     CMP AL,'S'
@@ -134,6 +136,9 @@ CalorEsperarTecla:
     CMP AL,'M'
     JE CalorElegirMes
     JMP CalorEsperarTecla
+CalorActualizar:
+    CALL LeerMapaCalor
+    JMP CalorRedibujar
 CalorElegirHoy:
     MOV PeriodoActual,'H'
     JMP CalorRedibujar
@@ -464,5 +469,7 @@ EscribirPressureGuage PROC
     OUT DX,AL
     RET
 EscribirPressureGuage ENDP
+
+INCLUDE Sincronia.asm
 
 END Inicio

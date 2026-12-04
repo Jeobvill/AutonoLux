@@ -76,13 +76,18 @@ procedure TfrmMonitor.ActualizarZonas;
 var
   Pers, Luz, Inten: array[0..5] of Integer;
   i, ocup, pers_t, sala: Integer;
-  V: TStringList;
+  V, Oc: TStringList;
+  h, m, sg, ms, ini, mins: Integer;
 begin
   { Datos reales: mapa.txt (personas) e iluminacion.txt (luz), que escriben Mapa.asm e Iluminacion.asm }
   LeerPersonasMapa(Pers);
   LeerIluminacion(Luz, Inten);
   ocup := 0;
   pers_t := 0;
+  { ocupada.txt (Monitor.asm): hora HH:MM en que cada zona paso a ocupada }
+  Oc := TStringList.Create;
+  CargarLineas('ocupada.txt', Oc);
+  DecodeTime(Now, h, m, sg, ms);
   for i := 1 to NUM_ZONAS do
   begin
     sgZonas.Cells[0, i] := IntToStr(i);
@@ -96,13 +101,17 @@ begin
       sgZonas.Cells[4, i] := 'ON ' + IntToStr(Inten[i - 1]) + '%'
     else
       sgZonas.Cells[4, i] := 'OFF';
-    if CalorSeg[0, i - 1] > 0 then
-      sgZonas.Cells[5, i] := FormatFloat('0.00', CalorSeg[0, i - 1] / 3600) + ' h-p'
-    else
-      sgZonas.Cells[5, i] := '-';
+    sgZonas.Cells[5, i] := '-';
+    if (Pers[i - 1] > 0) and (i <= Oc.Count) and (Length(Oc[i - 1]) >= 5) and (Oc[i - 1][1] <> '-') then
+    begin
+      ini := StrToIntDef(Copy(Oc[i - 1], 1, 2), 0) * 60 + StrToIntDef(Copy(Oc[i - 1], 4, 2), 0);
+      mins := (h * 60 + m - ini + 1440) mod 1440;
+      sgZonas.Cells[5, i] := Format('%dh %.2dm', [mins div 60, mins mod 60]);
+    end;
     Inc(pers_t, Pers[i - 1]);
     if Pers[i - 1] > 0 then Inc(ocup);
   end;
+  Oc.Free;
   lblZonasOcup.Caption := Format('Zonas ocupadas: %d/%d', [ocup, NUM_ZONAS]);
   { coherencia con el Contador: las personas en zonas salen de las que estan en la sala }
   sala := 0;

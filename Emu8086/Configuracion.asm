@@ -3,9 +3,11 @@
 ; Guardar como: Configuracion.asm
 ; Pantalla: Configuracion del sistema. Escribe config.txt.
 ; Programa independiente: se compila a Configuracion.exe (emu8086).
-; Necesita Biblioteca.txt, Dispositivos.asm y Dispositivos_Datos.asm en la misma carpeta.
+; Necesita Biblioteca.txt y Led.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
+#start=led_display.exe#
+
 INCLUDE Biblioteca.txt
 
 .MODEL SMALL
@@ -52,7 +54,9 @@ ConfiguracionRen20  DB "                                                        
 ConfiguracionRen21  DB "|   * Los cambios se aplican al guardar.                                   |"
 ConfiguracionRen22  DB "                                                                            "
 
-INCLUDE Dispositivos_Datos.asm
+PuertoLedDisplay  DW 199
+DigitosLed        DB 0,0,0,0
+SegmentosLed      DB 3Fh,06h,5Bh,4Fh,66h,6Dh,7Dh,07h,7Fh,6Fh
 
 .CODE
 Inicio:
@@ -160,6 +164,6 @@ DibujarConfiguracion PROC
     RET
 DibujarConfiguracion ENDP
 
-INCLUDE Dispositivos.asm
+INCLUDE Led.asm
 
 END Inicio

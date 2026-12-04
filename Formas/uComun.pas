@@ -47,12 +47,8 @@ function NumeroTras(const Linea, Clave: string): Integer;
 const
   { Trailer del proyecto (en linea) }
   URL_TRAILER = 'https://app.heygen.com/videos/autonolux-iluminaci-n-inteligente-c7234b38512944d89b131b4a3b7081f3';
-  { Enlace de la entrevista en EVA (assign id=72807). Si el dominio no es el de su plataforma,
-    pegue el enlace completo en Video\entrevista.txt y se usa ese. }
-  URL_ENTREVISTA = 'https://eva.ittepic.edu.mx/mod/assign/view.php?id=72807';
 function CarpetaVideo: string;
 function RutaEntrevista: string;
-function UrlEntrevista: string;
 function AbrirArchivoOEnlace(const Destino: string): Boolean;
 function BuscarEmu(const Exe: string): string;
 function LanzarEmu(const Exe: string): Boolean;
@@ -102,7 +98,7 @@ begin
     or (SameText(Nombre, 'reporte.txt')) or (SameText(Nombre, 'acerca.txt')) then
     Result := 'Axel'
   else if (SameText(Nombre, 'zonas.txt')) or (SameText(Nombre, 'bitacora.txt')) or (SameText(Nombre, 'eventos.txt'))
-    or (SameText(Nombre, 'calor.txt')) or (SameText(Nombre, 'calor_acum.txt')) or (SameText(Nombre, 'temperatura.txt')) or (SameText(Nombre, 'robot_cmd.txt')) then
+    or (SameText(Nombre, 'ocupada.txt')) or (SameText(Nombre, 'calor_hist.txt')) or (SameText(Nombre, 'calor.txt')) or (SameText(Nombre, 'calor_acum.txt')) or (SameText(Nombre, 'temperatura.txt')) or (SameText(Nombre, 'robot_cmd.txt')) then
     Result := 'Daniel'
   else
     Result := 'Jesus';   { mapa.txt, iluminacion.txt, visitantes.txt }
@@ -213,21 +209,32 @@ var
   L: TStringList;
   i, z: Integer;
   S: string;
+  Visto: array[0..5] of Boolean;
+  Pers: array[0..5] of Integer;
 begin
-  for i := 0 to High(Luz) do begin Luz[i] := 0; Inten[i] := 0; end;
+  for i := 0 to High(Luz) do begin Luz[i] := 0; Inten[i] := 0; Visto[i] := False; end;
   L := TStringList.Create;
   try
     Result := CargarLineas('iluminacion.txt', L);
-    if not Result then Exit;
-    for i := 0 to L.Count - 1 do
-    begin
-      z := NumeroTras(L[i], 'Zona'); { "Zona 1 ..." empieza sin espacio previo }
-      if z = 0 then z := StrToIntDef(Copy(Trim(L[i]), 6, 1), 0);
-      if (z < 1) or (z > 6) then Continue;
-      Luz[z - 1] := NumeroTras(L[i], 'luz');
-      S := Copy(L[i], Pos(' int ', L[i]) + 5, 3);
-      Inten[z - 1] := StrToIntDef(Trim(S), 0);
-    end;
+    if Result then
+      for i := 0 to L.Count - 1 do
+      begin
+        z := NumeroTras(L[i], 'Zona'); { "Zona 1 ..." empieza sin espacio previo }
+        if z = 0 then z := StrToIntDef(Copy(Trim(L[i]), 6, 1), 0);
+        if (z < 1) or (z > 6) then Continue;
+        Luz[z - 1] := NumeroTras(L[i], 'luz');
+        S := Copy(L[i], Pos(' int ', L[i]) + 5, 3);
+        Inten[z - 1] := StrToIntDef(Trim(S), 0);
+        Visto[z - 1] := True;
+      end;
+    { igual que en los .asm: sin registro de la zona, la luz sigue a la ocupacion }
+    LeerPersonasMapa(Pers);
+    for i := 0 to 5 do
+      if (i <= High(Luz)) and not Visto[i] and (Pers[i] > 0) then
+      begin
+        Luz[i] := 1;
+        Inten[i] := 100;
+      end;
   finally
     L.Free;
   end;
@@ -487,26 +494,6 @@ begin
       Exit;
     end;
   Result := '';
-end;
-
-{ Video\entrevista.txt (primera linea con http) sustituye al enlace de URL_ENTREVISTA }
-function UrlEntrevista: string;
-var
-  L: TStringList;
-begin
-  Result := URL_ENTREVISTA;
-  if not FileExists(CarpetaVideo + 'entrevista.txt') then Exit;
-  L := TStringList.Create;
-  try
-    try
-      L.LoadFromFile(CarpetaVideo + 'entrevista.txt');
-      if (L.Count > 0) and (Pos('http', LowerCase(Trim(L[0]))) = 1) then
-        Result := Trim(L[0]);
-    except
-    end;
-  finally
-    L.Free;
-  end;
 end;
 
 function AbrirArchivoOEnlace(const Destino: string): Boolean;

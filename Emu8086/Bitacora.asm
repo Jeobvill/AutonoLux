@@ -3,7 +3,7 @@
 ; Guardar como: Bitacora.asm
 ; Pantalla: Bitacora de eventos (Printer y Robot). Lee y escribe bitacora.txt.
 ; Programa independiente: se compila a Bitacora.exe (emu8086).
-; Necesita Biblioteca.txt en la misma carpeta.
+; Necesita Biblioteca.txt y Decenas.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 #start=robot.exe#
@@ -257,14 +257,14 @@ HoraEnTexto PROC
     INT 21H
     PUSH CX
     MOV AL,CH
-    AAM
+    CALL SepararDecenas
     ADD AX,3030H
     MOV [DI],AH
     MOV [DI+1],AL
     MOV BYTE PTR [DI+2],':'
     POP CX
     MOV AL,CL
-    AAM
+    CALL SepararDecenas
     ADD AX,3030H
     MOV [DI+3],AH
     MOV [DI+4],AL
@@ -550,7 +550,7 @@ RondaHayLugar:
 RondaSiguientePaso:
     MOV AH,1
     INT 16H
-    JZ RondaSinTecla
+    JE RondaSinTecla
     MOV AH,0
     INT 16H
     CMP AL,27
@@ -646,5 +646,7 @@ EsperarVuelta:
     JNE EsperarVuelta
     RET
 EsperarUnMomento ENDP
+
+INCLUDE Decenas.asm
 
 END Inicio

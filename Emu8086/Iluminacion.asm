@@ -3,7 +3,7 @@
 ; Guardar como: Iluminacion.asm
 ; Pantalla: Control manual de iluminacion (LEDs). Escribe iluminacion.txt.
 ; Programa independiente: se compila a Iluminacion.exe (emu8086).
-; Necesita Biblioteca.txt en la misma carpeta.
+; Necesita Biblioteca.txt y Sincronia.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 INCLUDE Biblioteca.txt
@@ -16,8 +16,11 @@ INCLUDE Biblioteca.txt
     RutaRaiz          DB "C:\AutonoLux",0
     RutaJesus         DB "C:\AutonoLux\Jesus",0
     RutaIluminacion   DB "C:\AutonoLux\Jesus\iluminacion.txt",0
+    RutaMapa          DB "C:\AutonoLux\Jesus\mapa.txt",0
 
 OcupacionPorZona  DB 0,0,0,0,0,0
+BufferMapa        DB 1872 DUP(0)
+OffsetsPersonas   DW 872,896,920,1262,1286,1310
 LuzPorZona        DB 0,0,0,0,0,0
 IntensidadPorZona DB 100,100,100,100,100,100
 ModoGlobal        DB 'A'
@@ -95,6 +98,7 @@ IluminacionErrorCrear:
     RASTREO
     RET
 IluminacionRedibujar:
+    CALL CargarOcupacion
     CMP ModoGlobal,'A'
     JNE IluminacionPintar
     CALL AplicarModoAutomatico
@@ -102,7 +106,7 @@ IluminacionPintar:
     CALL DibujarIluminacion
     CALL PintarFilasIluminacion
     CALL EscribirLeds
-    RASTREO
+    CALL EsperarTecla
     CMP AL,27
     JNE IluminacionOtraTecla
     CERRAR_ARCHIVO ID
@@ -303,6 +307,41 @@ RegistrarCambioIluminacion ENDP
 
 ;==================== LEDS Y CONVERSION ====================
 
+CargarOcupacion PROC
+    MOV AX,ID
+    PUSH AX
+    MOV BX,0
+CargarLimpiar:
+    MOV OcupacionPorZona[BX],0
+    ADD BX,1
+    CMP BX,6
+    JNE CargarLimpiar
+    ABRIR_ARCHIVO RutaMapa,0
+    JC FinCargarOcupacion
+    LEER_ARCHIVO 1872,BufferMapa,ID
+    CERRAR_ARCHIVO ID
+    MOV BP,0
+CargarSiguiente:
+    MOV BX,BP
+    ADD BX,BX
+    MOV SI,OffsetsPersonas[BX]
+    MOV AL,BufferMapa[SI+2]
+    SUB AL,'0'
+    JC CargarListo
+    CMP AL,10
+    JNC CargarListo
+    MOV BX,BP
+    MOV OcupacionPorZona[BX],AL
+CargarListo:
+    ADD BP,1
+    CMP BP,6
+    JNE CargarSiguiente
+FinCargarOcupacion:
+    POP AX
+    MOV ID,AX
+    RET
+CargarOcupacion ENDP
+
 AplicarModoAutomatico PROC
     MOV BX,0
 AutomaticoSiguienteZona:
@@ -357,5 +396,7 @@ SumarUnidades:
     ADD TextoNumero+2,AL
     RET
 ConvertirATexto ENDP
+
+INCLUDE Sincronia.asm
 
 END Inicio

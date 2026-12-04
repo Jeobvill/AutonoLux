@@ -41,8 +41,6 @@ FuenteDigitos     DB 00h,42h,7Fh,40h,00h
                   DB 18h,14h,12h,7Fh,10h
                   DB 27h,45h,45h,45h,39h
                   DB 3Ch,4Ah,49h,49h,30h
-                  DB 27h,45h,45h,45h,39h
-                  DB 3Ch,4Ah,49h,49h,30h
 
 TextoNumero       DB "000"
 MensajeErrorArchivo DB "No se pudo abrir el archivo. Pulse una tecla.$"
@@ -60,20 +58,11 @@ SinUbicar         DW 0
 Bloqueado         DB 0
 TextoEstadoA      DB "En sala (Contador): "
 MSala             DB "000"
-TextoEstadoB      DB "   En zonas: "
 MZonas            DB "0"
-TextoEstadoC      DB "   Sin ubicar: "
 MSin              DB "000"
-TextoEstadoD      DB "               "
 
 BufferMapa        DB 1872 DUP(?)
 
-LineaMarco        DB "+==========================================================================+"
-Logo1             DB "|             _   _   _ _____ ___  _   _  ___  _    _   ___  __            |"
-Logo2             DB "|               / \ | | | |_   _/ _ \| \ | |/ _ \| |  | | | \ \/ /         |"
-Logo3             DB "|              / _ \| | | | | || | | |  \| | | | | |  | | | |\  /          |"
-Logo4             DB "|             / ___ \ |_| | | || |_| | |\  | |_| | |__| |_| |/  \          |"
-Logo5             DB "|            /_/   \_\___/  |_| \___/|_| \_|\___/|_____\___//_/\_\         |"
 
 TextoMapa         DB "+==========================================================================+",13,10
                   DB "|             _   _   _ _____ ___  _   _  ___  _    _   ___  __            |",13,10

@@ -5,7 +5,7 @@
 ; mapa.txt, iluminacion.txt y config.txt. Escribe ocupada.txt y temperatura.txt.
 ; Si hay alerta de temperatura, la agrega a bitacora.txt.
 ; Programa independiente: se compila a Monitor.exe (emu8086).
-; Necesita Biblioteca.txt, Sincronia.asm y EstadoLuces.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Sincronia.asm, Copiar.asm, Dividir.asm, Decenas.asm y EstadoLuces.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 #start=thermometer.exe#
@@ -45,6 +45,7 @@ AhoraMinuto       DB 0
 CambioOcupada     DB 0
 BytesLeidos       DW 0
 MinutosInicio     DW 0
+ResiduoDiv        DW 0
 PlantillaLuz      DB "Zona 1 modo A luz 0 int 100%",13,10
 BufferLogIlum     DB 1800 DUP(0)
 BytesLog          DW 0
@@ -227,7 +228,7 @@ PintarDatosEnVivo PROC
     MOV BX,100
     MUL BX
     MOV BX,Aforo
-    DIV BX
+    CALL Dividir
     LEA DI,TextoNum3
     MOV CX,3
     CALL PonerNum
@@ -255,7 +256,8 @@ LeerConfiguracion PROC
     CERRAR_ARCHIVO ID
     MOV AL,'2'
     CALL BuscarOpcion
-    JC FinLeerConfiguracion
+    CMP SI,0
+    JE FinLeerConfiguracion
     CALL LeerNumeroConfig
     CMP AX,0
     JE FinLeerConfiguracion
@@ -274,13 +276,12 @@ BuscarSiguiente:
     CMP BufferConfig[SI+7],AL
     JNE AvanzarBusqueda
     ADD SI,10
-    CLC
     RET
 AvanzarBusqueda:
     ADD SI,1
     JMP BuscarSiguiente
 OpcionNoEsta:
-    STC
+    MOV SI,0
     RET
 BuscarOpcion ENDP
 
@@ -418,8 +419,7 @@ PonerNum PROC
     SUB DI,1
     MOV BX,10
 NumSiguiente:
-    XOR DX,DX
-    DIV BX
+    CALL Dividir
     ADD DL,'0'
     MOV [DI],DL
     SUB DI,1
@@ -604,8 +604,7 @@ FilaTiempoCero:
     MOV AX,0
 FilaTiempoFormato:
     MOV BX,60
-    XOR DX,DX
-    DIV BX
+    CALL Dividir
     MOV MinutosTemp,DX
     MOV CX,2
     CALL PonerNum
@@ -638,7 +637,7 @@ ActualizarSemaforo PROC
     MOV BX,100
     MUL BX
     MOV BX,Aforo
-    DIV BX
+    CALL Dividir
     CMP AX,50
     JC SemaforoEnVerde
     CMP AX,80
@@ -744,32 +743,25 @@ HoraEnTexto PROC
     INT 21H
     PUSH CX
     MOV AL,CH
-    AAM
+    CALL SepararDecenas
     ADD AX,3030H
     MOV [DI],AH
     MOV [DI+1],AL
     MOV BYTE PTR [DI+2],':'
     POP CX
     MOV AL,CL
-    AAM
+    CALL SepararDecenas
     ADD AX,3030H
     MOV [DI+3],AH
     MOV [DI+4],AL
     RET
 HoraEnTexto ENDP
 
-CopiarTexto PROC
-    MOV AL,[SI]
-    MOV [DI],AL
-    ADD SI,1
-    ADD DI,1
-    SUB CX,1
-    CMP CX,0
-    JNE CopiarTexto
-    RET
-CopiarTexto ENDP
 
 INCLUDE Sincronia.asm
+INCLUDE Copiar.asm
+INCLUDE Dividir.asm
+INCLUDE Decenas.asm
 INCLUDE EstadoLuces.asm
 
 END Inicio

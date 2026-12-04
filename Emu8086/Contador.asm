@@ -431,7 +431,7 @@ EsperarTeclaOBoton PROC
 EsperaBotonCiclo:
     MOV AH,1
     INT 16H
-    JNZ EsperaHayTecla
+    JNE EsperaHayTecla
     CALL BotonesPulsados
     CMP AL,0
     JE EsperaBotonCiclo

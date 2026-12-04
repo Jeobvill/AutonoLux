@@ -6,7 +6,7 @@ EsperarTecla PROC
 EsperarCiclo:
     MOV AH,1
     INT 16H
-    JNZ EsperarHayTecla
+    JNE EsperarHayTecla
     MOV AH,0
     INT 1Ah
     SUB DX,BX

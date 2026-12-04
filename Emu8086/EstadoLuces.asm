@@ -1,24 +1,4 @@
 
-LeerMapaEstado PROC
-    ABRIR_ARCHIVO RutaMapa,0
-    JC FinLeerMapaEstado
-    LEER_ARCHIVO 1872,BufferMapa,ID
-    CERRAR_ARCHIVO ID
-FinLeerMapaEstado:
-    RET
-LeerMapaEstado ENDP
-
-CopiarRegistro PROC
-    MOV AL,[SI]
-    MOV [DI],AL
-    ADD SI,1
-    ADD DI,1
-    SUB CX,1
-    CMP CX,0
-    JNE CopiarRegistro
-    RET
-CopiarRegistro ENDP
-
 CargarEstadoLuces PROC
     MOV BP,0
 EstadoZonaSiguiente:
@@ -28,7 +8,7 @@ EstadoZonaSiguiente:
     ADD DI,AX
     LEA SI,PlantillaLuz
     MOV CX,30
-    CALL CopiarRegistro
+    CALL CopiarTexto
     MOV AX,30
     MUL BP
     MOV SI,AX
@@ -79,7 +59,7 @@ EstadoRegistroLeer:
     LEA SI,BufferLogIlum
     ADD SI,PosLog
     MOV CX,30
-    CALL CopiarRegistro
+    CALL CopiarTexto
 EstadoRegistroListo:
     ADD PosLog,30
     JMP EstadoRegistroSiguiente

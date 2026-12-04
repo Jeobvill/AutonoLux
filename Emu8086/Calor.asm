@@ -3,7 +3,7 @@
 ; Guardar como: Calor.asm
 ; Pantalla: Mapa de calor (Pressure Guage). Lee calor.txt.
 ; Programa independiente: se compila a Calor.exe (emu8086).
-; Necesita Biblioteca.txt y Sincronia.asm en la misma carpeta.
+; Necesita Biblioteca.txt y Sincronia.asm, Copiar.asm y Dividir.asm en la misma carpeta.
 ; El Pressure Guage es del Emulation Kit (Virtual Devices > Emulation Kit).
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
@@ -30,6 +30,7 @@ Mes               DW 6 DUP(0)
 HistLeido         DB 26 DUP(0)
 Snap              DW 6 DUP(0)
 TotalCalor        DW 0
+ResiduoDiv        DW 0
 ValorFila         DW 0
 PctFila           DW 0
 PctMax            DW 0
@@ -264,8 +265,7 @@ PonerNum PROC
     SUB DI,1
     MOV BX,10
 NumSiguiente:
-    XOR DX,DX
-    DIV BX
+    CALL Dividir
     ADD DL,'0'
     MOV [DI],DL
     SUB DI,1
@@ -321,10 +321,14 @@ ActualizarHistorial PROC
     MOV AH,2Ah
     INT 21H
     MOV AL,DL
-    MOV AH,0
-    MOV BL,7
-    DIV BL
-    MOV CL,AL
+    MOV CL,0
+SemanaCiclo:
+    CMP AL,7
+    JC SemanaListo
+    SUB AL,7
+    ADD CL,1
+    JMP SemanaCiclo
+SemanaListo:
     MOV AL,DH
     MOV BL,10
     MUL BL
@@ -340,18 +344,16 @@ ActualizarHistorial PROC
     JNE HistorialMes
     LEA SI,HistLeido+2
     LEA DI,Sem
-    MOV CX,6
-    CLD
-    REP MOVSW
+    MOV CX,12
+    CALL CopiarTexto
 HistorialMes:
     MOV AL,HistLeido+1
     CMP AL,KeyMes
     JNE HistorialSumar
     LEA SI,HistLeido+14
     LEA DI,Mes
-    MOV CX,6
-    CLD
-    REP MOVSW
+    MOV CX,12
+    CALL CopiarTexto
 HistorialSumar:
     MOV BX,0
 HistorialSiguiente:
@@ -394,7 +396,7 @@ FilaSiguiente:
     MOV BX,100
     MUL BX
     MOV BX,TotalCalor
-    DIV BX
+    CALL Dividir
     MOV PctFila,AX
 PorcentajeListo:
     MOV AX,76
@@ -410,10 +412,14 @@ PorcentajeListo:
     PUSH DI
     ADD DI,33
     MOV AX,PctFila
-    MOV BL,5
-    DIV BL
-    MOV AH,0
-    MOV DX,AX
+    MOV DX,0
+BarraCiclo:
+    CMP AX,5
+    JC BarraListo
+    SUB AX,5
+    ADD DX,1
+    JMP BarraCiclo
+BarraListo:
     MOV CX,20
 BarraSiguiente:
     CMP DX,0
@@ -457,8 +463,7 @@ CalorSinDatos:
 CalorCopiarNombre:
     LEA DI,RowMas+23
     MOV CX,20
-    CLD
-    REP MOVSB
+    CALL CopiarTexto
     RET
 LlenarFilas ENDP
 
@@ -471,5 +476,7 @@ EscribirPressureGuage PROC
 EscribirPressureGuage ENDP
 
 INCLUDE Sincronia.asm
+INCLUDE Copiar.asm
+INCLUDE Dividir.asm
 
 END Inicio

@@ -3,7 +3,7 @@
 ; Guardar como: Reporte.asm
 ; Pantalla: Reporte del dia (LCD e Impresora). Escribe reporte.txt.
 ; Programa independiente: se compila a Reporte.exe (emu8086).
-; Necesita Biblioteca.txt, Dispositivos.asm y Dispositivos_Datos.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Lcd.asm, Decenas.asm, Copiar.asm y EstadoLuces.asm en la misma carpeta.
 ; Los valores del resumen se calculan al abrir: visitantes.txt, mapa.txt, iluminacion.txt, config.txt y la fecha/hora de DOS.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
@@ -135,6 +135,10 @@ RutaVisitantes    DB "C:\AutonoLux\Jesus\visitantes.txt",0
 RutaConfiguracion DB "C:\AutonoLux\Sergio\config.txt",0
 BufferMapa        DB 1872 DUP(0)
 BufferIlum        DB 180 DUP(0)
+PlantillaLuz      DB "Zona 1 modo A luz 0 int 100%",13,10
+BufferLogIlum     DB 1800 DUP(0)
+BytesLog          DW 0
+PosLog            DW 0
 RegistroVis       DB 58 DUP(0)
 BufferConfig      DB 256 DUP(0)
 TextoNumero       DB "000"
@@ -156,7 +160,7 @@ AhorroPorcentaje  DW 0
 OffsetsPersonas   DW 872,896,920,1262,1286,1310
 PorcentajeZonas   DB 0,17,33,50,67,83,100
 
-INCLUDE Dispositivos_Datos.asm
+LcdGuardado       DB "Reporte guardado ",0
 
 .CODE
 Inicio:
@@ -476,13 +480,12 @@ BuscarSiguiente:
     CMP BufferConfig[SI+7],AL
     JNE AvanzarBusqueda
     ADD SI,10
-    CLC
     RET
 AvanzarBusqueda:
     ADD SI,1
     JMP BuscarSiguiente
 OpcionNoEsta:
-    STC
+    MOV SI,0
     RET
 BuscarOpcion ENDP
 
@@ -512,7 +515,8 @@ LeerDatosReporte PROC
     CERRAR_ARCHIVO ID
     MOV AL,'2'
     CALL BuscarOpcion
-    JC ConfigWatts
+    CMP SI,0
+    JE ConfigWatts
     CALL LeerNumeroConfig
     CMP AX,0
     JE ConfigWatts
@@ -520,7 +524,8 @@ LeerDatosReporte PROC
 ConfigWatts:
     MOV AL,'3'
     CALL BuscarOpcion
-    JC LeerVisitantes
+    CMP SI,0
+    JE LeerVisitantes
     CALL LeerNumeroConfig
     CMP AX,0
     JE LeerVisitantes
@@ -574,10 +579,7 @@ MapaZonaVacia:
     CMP BP,6
     JNE MapaSiguienteZona
 LeerIlumReal:
-    ABRIR_ARCHIVO RutaIluminacion,0
-    JC CalcularEnergia
-    LEER_ARCHIVO 180,BufferIlum,ID
-    CERRAR_ARCHIVO ID
+    CALL CargarEstadoLuces
     XOR SI,SI
 IlumSiguiente:
     CMP BufferIlum[SI+18],'1'
@@ -659,7 +661,7 @@ PonerNum1 ENDP
 
 PonerNum2 PROC
     MOV AH,0
-    AAM
+    CALL SepararDecenas
     ADD AX,3030H
     MOV [DI],AH
     MOV [DI+1],AL
@@ -783,6 +785,10 @@ ArmarReporte PROC
     RET
 ArmarReporte ENDP
 
-INCLUDE Dispositivos.asm
+INCLUDE Lcd.asm
+
+INCLUDE Decenas.asm
+INCLUDE Copiar.asm
+INCLUDE EstadoLuces.asm
 
 END Inicio

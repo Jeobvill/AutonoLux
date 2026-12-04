@@ -3,7 +3,7 @@
 ; Guardar como: Consumo.asm
 ; Pantalla: Consumo energetico (LED_Display). Lee consumo.txt.
 ; Programa independiente: se compila a Consumo.exe (emu8086).
-; Necesita Biblioteca.txt, Dispositivos.asm, Dispositivos_Datos.asm, Sincronia.asm y EstadoLuces.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Led.asm, Motor.asm, Sincronia.asm, Copiar.asm, Dividir.asm y EstadoLuces.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 #start=led_display.exe#
@@ -56,6 +56,7 @@ ZonasEnc          DW 0
     WattsLampara      DW 18
     PorcentajeZonas   DB 0,17,33,50,67,83,100
 
+ResiduoDiv        DW 0
 mulN1             DW 0
 mulN2             DW 0
 mulR              DW 0
@@ -93,7 +94,13 @@ TextoConsumo       DB "+========================================================
                   DB "| [ESC] Volver                                                             |",13,10
                   DB "+==========================================================================+",13,10
 
-INCLUDE Dispositivos_Datos.asm
+PuertoLedDisplay  DW 199
+DigitosLed        DB 0,0,0,0
+SegmentosLed      DB 3Fh,06h,5Bh,4Fh,66h,6Dh,7Dh,07h,7Fh,6Fh
+SecuenciaMotor    DB 03h,06h,0Ch,09h
+PosicionPaso      DB 0
+DireccionMotor    DB 0
+RetardoMotor      DW 3000
 
 .CODE
 Inicio:
@@ -149,6 +156,15 @@ ErrorAlLeerConsumo:
     RET
 MostrarConsumo ENDP
 
+LeerMapaEstado PROC
+    ABRIR_ARCHIVO RutaMapa,0
+    JC FinLeerMapaEstado
+    LEER_ARCHIVO 1872,BufferMapa,ID
+    CERRAR_ARCHIVO ID
+FinLeerMapaEstado:
+    RET
+LeerMapaEstado ENDP
+
 CrearConsumoInicial PROC
     CREAR_ARCHIVO RutaConsumo,32
     MOV ID,AX
@@ -195,13 +211,12 @@ BuscarSiguiente:
     CMP BufferConfig[SI+7],AL
     JNE AvanzarBusqueda
     ADD SI,10
-    CLC
     RET
 AvanzarBusqueda:
     ADD SI,1
     JMP BuscarSiguiente
 OpcionNoEsta:
-    STC
+    MOV SI,0
     RET
 BuscarOpcion ENDP
 
@@ -231,7 +246,8 @@ LeerConfiguracion PROC
     CERRAR_ARCHIVO ID
     MOV AL,'3'
     CALL BuscarOpcion
-    JC ConfigHorario
+    CMP SI,0
+    JE ConfigHorario
     CALL LeerNumeroConfig
     CMP AX,0
     JE ConfigHorario
@@ -239,7 +255,8 @@ LeerConfiguracion PROC
 ConfigHorario:
     MOV AL,'5'
     CALL BuscarOpcion
-    JC FinLeerConfiguracion
+    CMP SI,0
+    JE FinLeerConfiguracion
     CALL LeerNumeroConfig
     MOV HoraAbre,AL
     ADD SI,1
@@ -310,8 +327,7 @@ PonerNum PROC
     SUB DI,1
     MOV BX,10
 NumSiguiente:
-    XOR DX,DX
-    DIV BX
+    CALL Dividir
     ADD DL,'0'
     MOV [DI],DL
     SUB DI,1
@@ -363,7 +379,7 @@ FilaConsumoSiguiente:
     MUL WattsLampara
     MUL IntFila
     MOV BX,100
-    DIV BX
+    CALL Dividir
     MOV PotFila,AX
     ADD TotalPot,AX
 FilaConsumoApagada:
@@ -401,8 +417,7 @@ FilaConsumoManual:
     LEA SI,TextoMan4
 FilaConsumoModo:
     MOV CX,4
-    CLD
-    REP MOVSB
+    CALL CopiarTexto
     ADD BP,1
     CMP BP,6
     JNE FilaConsumoSiguiente
@@ -464,7 +479,7 @@ LeerIluminacion PROC
 ContarZonas:
     CMP BufferIlum[SI+18],'1'
     JNE SiguienteZonaIlum
-    INC CX
+    ADD CX,1
 SiguienteZonaIlum:
     ADD SI,30
     CMP SI,180
@@ -535,8 +550,11 @@ FinConvertir:
     RET
 ConvertirATexto ENDP
 
-INCLUDE Dispositivos.asm
+INCLUDE Led.asm
+INCLUDE Motor.asm
 INCLUDE Sincronia.asm
+INCLUDE Copiar.asm
+INCLUDE Dividir.asm
 INCLUDE EstadoLuces.asm
 
 END Inicio

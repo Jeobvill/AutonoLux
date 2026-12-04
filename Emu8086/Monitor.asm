@@ -72,10 +72,6 @@ TextoTermometroNormal DB "NORMAL "
 TextoTermometroAlerta DB "ALERTA "
 MensajeErrorArchivo DB "No se pudo abrir el archivo. Pulse una tecla.$"
 
-MotivoVerde       DB "Entrada libre: hay lugar y la temperatura es normal.                  "
-MotivoAmarillo    DB "Entrada con cuidado: la sala pasa del 50 % del aforo.                 "
-MotivoRojoAforo   DB "Entrada cerrada: la sala llego al 80 % del aforo.                     "
-MotivoRojoTemp    DB "Entrada cerrada: alerta de temperatura alta en la sala.               "
 TeclasNormal      DB "| [R] Refrescar   [A] Probar alerta (calentador)   [ESC] Volver            |"
 TeclasPrueba      DB "| [R] Refrescar   [A] Fin de la prueba (calentador)   [ESC] Volver         |"
 
@@ -91,16 +87,16 @@ TextoMonitor      DB "+=========================================================
                   DB "| MONITOR DE ZONAS                          Actualiza con [R]              |",13,10
                   DB "|--------------------------------------------------------------------------|",13,10
                   DB "| ZONA                  ESTADO      PERSONAS   LUZ    TIEMPO OCUPADA       |",13,10
-                  DB "| 1 Recepcion           LIBRE           0      OFF    --                   |",13,10
-                  DB "| 2 Lectura Silenciosa  LIBRE           0      OFF    --                   |",13,10
-                  DB "| 3 Sala de Computo     LIBRE           0      OFF    --                   |",13,10
-                  DB "| 4 Hemeroteca          LIBRE           0      OFF    --                   |",13,10
-                  DB "| 5 Estantes A-F        LIBRE           0      OFF    --                   |",13,10
-                  DB "| 6 Sala de Grupos      LIBRE           0      OFF    --                   |",13,10
+                  DB "| 1 Recepcion           -               0      -      --                   |",13,10
+                  DB "| 2 Lectura Silenciosa  -               0      -      --                   |",13,10
+                  DB "| 3 Sala de Computo     -               0      -      --                   |",13,10
+                  DB "| 4 Hemeroteca          -               0      -      --                   |",13,10
+                  DB "| 5 Estantes A-F        -               0      -      --                   |",13,10
+                  DB "| 6 Sala de Grupos      -               0      -      --                   |",13,10
                   DB "|--------------------------------------------------------------------------|",13,10
-                  DB "| Zonas ocupadas: _ de 6        Personas en zonas: ___       Aforo: ___%   |",13,10
-                  DB "| En sala (contador): ___ / ___        Semaforo de entrada: ________       |",13,10
-                  DB "| Temperatura ambiente: ___ C         Estado del termometro: _______       |",13,10
+                  DB "| Zonas ocupadas: - de 6        Personas en zonas:   -       Aforo:   -%   |",13,10
+                  DB "| En sala (contador):   - /   -        Semaforo de entrada: -              |",13,10
+                  DB "| Temperatura ambiente:   - C         Estado del termometro: -             |",13,10
                   DB "|                                                                          |",13,10
                   DB "| [R] Refrescar      [ESC] Volver                                          |",13,10
                   DB "| Traffic_Lights: aforo en la entrada     Thermometer: temp. ambiente      |",13,10
@@ -121,10 +117,6 @@ Fin:
 ;==================== MONITOR DE ZONAS ====================
 
 ControlMonitor PROC
-    ABRIR_ARCHIVO RutaZonas,0
-    JC MonitorNoExiste
-    JMP MonitorAbierto
-MonitorNoExiste:
     CALL CrearMonitorInicial
     ABRIR_ARCHIVO RutaZonas,0
     JC ErrorAlLeerMonitor
@@ -682,28 +674,24 @@ SemaforoRojoTemperatura:
     MOV AX,0249h
     OUT DX,AX
     IMPCAD_COLOR TextoSemaforoRojo,8,18,60,0,0,1Ch
-    IMPCAD_COLOR MotivoRojoTemp,70,20,3,0,0,1Ch
     RET
 SemaforoEnRojo:
     MOV DX,4
     MOV AX,0249h
     OUT DX,AX
     IMPCAD_COLOR TextoSemaforoRojo,8,18,60,0,0,1Ch
-    IMPCAD_COLOR MotivoRojoAforo,70,20,3,0,0,1Ch
     RET
 SemaforoEnAmarillo:
     MOV DX,4
     MOV AX,0492h
     OUT DX,AX
     IMPCAD_COLOR TextoSemaforoAmarillo,8,18,60,0,0,1Eh
-    IMPCAD_COLOR MotivoAmarillo,70,20,3,0,0,1Eh
     RET
 SemaforoEnVerde:
     MOV DX,4
     MOV AX,0924h
     OUT DX,AX
     IMPCAD_COLOR TextoSemaforoVerde,8,18,60,0,0,1Ah
-    IMPCAD_COLOR MotivoVerde,70,20,3,0,0,1Ah
     RET
 ActualizarSemaforo ENDP
 

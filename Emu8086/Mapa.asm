@@ -90,7 +90,7 @@ TextoMapa         DB "+=========================================================
                   DB "|   +------------------+    +------------------+    +------------------+   |",13,10
                   DB "|--------------------------------------------------------------------------|",13,10
                   DB "| Detalle: zona _   personas: ___   luz: ___                               |",13,10
-                  DB "| [1-6] Detalle de zona     [S] Leer sensores     [ESC] Volver             |",13,10
+                  DB "| [1-6] Zona  [+/-] Persona  [S] Leer sensores  [ESC] Volver               |",13,10
                   DB "| Dot Matrix: numero de zona = ocupada   Switches: sensores   LEDs: luces  |",13,10
                   DB "|                                                                          |",13,10
                   DB "+==========================================================================+",13,10
@@ -130,6 +130,12 @@ MapaEsperarTecla:
     JE MapaSalir
     CMP AL,'S'
     JE MapaLeerSensores
+    CMP AL,'+'
+    JE MapaMasPersona
+    CMP AL,'='
+    JE MapaMasPersona
+    CMP AL,'-'
+    JE MapaMenosPersona
     CMP AL,'1'
     JC MapaEsperarTecla
     CMP AL,'7'
@@ -138,6 +144,32 @@ MapaEsperarTecla:
 MapaZonaValida:
     SUB AL,'1'
     MOV ZonaSeleccionada,AL
+    JMP MapaEsperarTecla
+MapaMasPersona:
+    CMP ZonaSeleccionada,9
+    JE MapaEsperarTecla
+    MOV BL,ZonaSeleccionada
+    MOV BH,0
+    CALL ContarEnZonas
+    MOV AX,SalaContador
+    CMP AX,EnZonas
+    JC MapaEsperarTecla
+    JE MapaEsperarTecla
+    CMP OcupacionPorZona[BX],99
+    JE MapaEsperarTecla
+    ADD OcupacionPorZona[BX],1
+    JMP MapaGuardarCambio
+MapaMenosPersona:
+    CMP ZonaSeleccionada,9
+    JE MapaEsperarTecla
+    MOV BL,ZonaSeleccionada
+    MOV BH,0
+    CMP OcupacionPorZona[BX],0
+    JE MapaEsperarTecla
+    SUB OcupacionPorZona[BX],1
+MapaGuardarCambio:
+    CALL PintarZonasDelMapa
+    CALL GuardarMapa
     JMP MapaEsperarTecla
 MapaLeerSensores:
     CALL LeerSwitches

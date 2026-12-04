@@ -152,7 +152,7 @@ begin
         Viejo.Free;
         Historia.Free;
       end;
-      DeleteFile(RutaArchivo(ARCHIVOS[i]));
+      SysUtils.DeleteFile(RutaArchivo(ARCHIVOS[i]));
     end;
 end;
 

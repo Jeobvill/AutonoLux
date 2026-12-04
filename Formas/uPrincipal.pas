@@ -5,7 +5,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   StdCtrls, ExtCtrls, ComCtrls, Menus, uConsumo, uConfiguracion, uIluminacion, uContador, uMonitor,
-  uBitacora, uMapa, uCalor;
+  uBitacora, uMapa, uCalor, uLogin, uReporte, uAcerca;
 
 type
   TfrmPrincipal = class(TForm)
@@ -43,8 +43,18 @@ type
     procedure btn0Click(Sender: TObject);
     procedure miSalirClick(Sender: TObject);
     procedure lblSesionDblClick(Sender: TObject);
+    procedure miAcercaDeClick(Sender: TObject);
   private
     FUsuario: string;
+    TicksGuardado: Integer;
+    FMenusListos: Boolean;
+    FPopCalc: TPopupMenu;
+    procedure btnCalcClick(Sender: TObject);
+    procedure miAutoriaClick(Sender: TObject);
+    procedure miVisorClick(Sender: TObject);
+    procedure AgregarMenus;
+    procedure miCalcClick(Sender: TObject);
+    procedure miVideoClick(Sender: TObject);
     procedure PedirLogin;
     procedure RevisarLogin;
     procedure HabilitarMenu(Activo: Boolean);
@@ -57,7 +67,7 @@ implementation
 
 {$R *.dfm}
 
-uses uComun;
+uses uComun, uCalcSergio, uCalcDaniel, uCalcJesus, uCalcAxel, uVideo, uVisor;
 
 procedure TfrmPrincipal.btn2Click(Sender: TObject);
 begin
@@ -98,19 +108,22 @@ begin
       TPanel(Components[i]).Enabled := Activo;
 end;
 
+{ El acceso lo valida la pantalla Login contra usuarios.txt (el mismo que crea Login.asm) }
 procedure TfrmPrincipal.PedirLogin;
 begin
   FUsuario := '';
-  lblSesion.Caption := 'Sesion: emule Login (doble clic = DEMO)';
+  lblSesion.Caption := 'Sesion: sin iniciar';
   HabilitarMenu(False);
-  DeleteFile(RutaArchivo('login_out.txt'));   { evita leer un acceso viejo }
-  if (BuscarEmu('Login.exe') = '') or not LanzarEmu('Login.exe') then
+  frmLogin.Preparar;
+  if frmLogin.ShowModal = mrOk then
   begin
-    { sin Login.asm junto al proyecto el sistema abre en modo demostracion }
-    FUsuario := 'DEMO';
-    lblSesion.Caption := 'Sesion: DEMO (sin Login.asm)';
+    FUsuario := frmLogin.Usuario;
+    UsuarioActual := FUsuario;
+    lblSesion.Caption := 'Sesion: ' + FUsuario;
     HabilitarMenu(True);
-  end;
+  end
+  else
+    Close;
 end;
 
 { Cada segundo: reloj y, mientras no hay sesion, lectura de login_out.txt }
@@ -142,14 +155,137 @@ begin
     Close;
 end;
 
+{ Menu Calculos (formularios del coprocesador) y Ayuda > Trailer y entrevista }
+procedure TfrmPrincipal.AgregarMenus;
+const
+  NOMBRES: array[0..3] of string = ('Ahorro energ' + #233 + 'tico (Sergio)', 'Margen t' + #233 + 'rmico (Daniel)',
+    'Dispersi' + #243 + 'n y potencia (Jes' + #250 + 's)', 'Permanencia promedio (Axel)');
+
+  function NuevoPanel(const Texto: string; X, Y, Ancho: Integer; Evento: TNotifyEvent): TPanel;
+  begin
+    Result := TPanel.Create(Self);
+    Result.Parent := Self;
+    Result.SetBounds(X, Y, Ancho, 26);
+    Result.Caption := Texto;
+    Result.Color := btn0.Color;
+    Result.ParentBackground := False;
+    Result.Font.Name := btn0.Font.Name;
+    Result.Font.Color := btn0.Font.Color;
+    Result.Font.Size := 9;
+    Result.Font.Style := [fsBold];
+    Result.Cursor := crHandPoint;
+    Result.OnClick := Evento;
+  end;
+
+var
+  Item: TMenuItem;
+  i: Integer;
+begin
+  if FMenusListos then Exit;
+  FMenusListos := True;
+  FPopCalc := TPopupMenu.Create(Self);
+  for i := 0 to 3 do
+  begin
+    Item := TMenuItem.Create(FPopCalc);
+    Item.Caption := NOMBRES[i];
+    Item.Tag := i;
+    Item.OnClick := miCalcClick;
+    FPopCalc.Items.Add(Item);
+  end;
+  { botones pequenos debajo del logo y del titulo }
+  NuevoPanel('Coprocesador', 40, 414, 135, btnCalcClick);
+  NuevoPanel('Trailer / Entrevista', 185, 414, 135, miVideoClick);
+  NuevoPanel('Visor de archivos .txt', 40, 443, 135, miVisorClick);
+  NuevoPanel('Autor' + #237 + 'a', 185, 443, 135, miAutoriaClick);
+  { sin barra de menu ni barra de estado: todo se abre con los botones }
+  Menu := nil;
+  sbEstado.Visible := False;
+  { Ayuda -> Visor de archivos de texto y Autoria de archivos }
+  Item := TMenuItem.Create(mmPrincipal);
+  Item.Caption := 'Visor de archivos de texto';
+  Item.OnClick := miVisorClick;
+  miAyuda.Add(Item);
+  Item := TMenuItem.Create(mmPrincipal);
+  Item.Caption := 'Autor' + #237 + 'a de archivos';
+  Item.OnClick := miAutoriaClick;
+  miAyuda.Add(Item);
+end;
+
+procedure TfrmPrincipal.miVisorClick(Sender: TObject);
+begin
+  MostrarVisor;
+end;
+
+procedure TfrmPrincipal.miAutoriaClick(Sender: TObject);
+const
+  NL = #13#10;
+begin
+  ShowMessage(
+    'AUTORIA DE ARCHIVOS Y PANTALLAS - AutonoLux' + NL + NL +
+    'Altamirano Murillo Axel Gabriel' + NL +
+    '  Pantallas: Login, Reporte del dia, Acerca de' + NL +
+    '  Emu8086: Login.asm, Reporte.asm, Acerca.asm' + NL +
+    '  Delphi: uLogin, uReporte, uAcerca, uAxelComun, uCalcAxel' + NL + NL +
+    'Veliz Partida Daniel' + NL +
+    '  Pantallas: Monitor de zonas, Mapa de calor, Bitacora de eventos' + NL +
+    '  Emu8086: Monitor.asm, Calor.asm, Bitacora.asm' + NL +
+    '  Delphi: uMonitor, uCalor, uBitacora, uCalcDaniel' + NL + NL +
+    'Diaz Robles Sergio' + NL +
+    '  Pantallas: Menu principal, Configuracion, Consumo energetico' + NL +
+    '  Emu8086: Configuracion.asm, Consumo.asm, Dispositivos.asm, Dispositivos_Datos.asm' + NL +
+    '  Delphi: uPrincipal, uConfiguracion, uConsumo, uComun, uCalcSergio' + NL + NL +
+    'Villa Campos Jesus Obed' + NL +
+    '  Pantallas: Mapa de zonas, Control de iluminacion, Contador de visitantes' + NL +
+    '  Emu8086: Mapa.asm, Iluminacion.asm, Contador.asm' + NL +
+    '  Delphi: uMapa, uIluminacion, uContador, uCalcJesus' + NL + NL +
+    'Compartidos: uCalcBase (base de los formularios del coprocesador), uVideo (trailer y entrevista)');
+end;
+
+procedure TfrmPrincipal.btnCalcClick(Sender: TObject);
+var
+  P: TPoint;
+begin
+  P := TControl(Sender).ClientToScreen(Point(0, TControl(Sender).Height));
+  FPopCalc.Popup(P.X, P.Y);
+end;
+
+procedure TfrmPrincipal.miCalcClick(Sender: TObject);
+begin
+  case TMenuItem(Sender).Tag of
+    0: MostrarCalcSergio;
+    1: MostrarCalcDaniel;
+    2: MostrarCalcJesus;
+    3: MostrarCalcAxel;
+  end;
+end;
+
+procedure TfrmPrincipal.miVideoClick(Sender: TObject);
+begin
+  MostrarVideo;
+end;
+
 procedure TfrmPrincipal.FormShow(Sender: TObject);
 begin
+  AgregarMenus;
   CrearArbolCarpetas;
+  CargarConsumo;
+  CargarCalor;
   PedirLogin;
 end;
 
 procedure TfrmPrincipal.tmrHoraTimer(Sender: TObject);
 begin
+  { cada segundo se muestrea iluminacion.txt para el consumo real; se guarda cada 10 s }
+  MuestrearConsumo(tmrHora.Interval / 1000);
+  MuestrearCalor(tmrHora.Interval / 1000);
+  RegistrarEventos;
+  Inc(TicksGuardado);
+  if TicksGuardado >= 10 then
+  begin
+    TicksGuardado := 0;
+    GuardarConsumo;
+    GuardarCalor;
+  end;
   if sbEstado.Panels.Count > 1 then
   begin
     sbEstado.Panels[0].Text := DateToStr(Date);
@@ -172,7 +308,7 @@ end;
 
 procedure TfrmPrincipal.btn6Click(Sender: TObject);
 begin
-  LanzarEmu('Reporte.exe');      { uReporte (Axel) todavia no existe }
+  frmReporte.ShowModal;
 end;
 
 procedure TfrmPrincipal.btn8Click(Sender: TObject);
@@ -182,7 +318,7 @@ end;
 
 procedure TfrmPrincipal.btn9Click(Sender: TObject);
 begin
-  LanzarEmu('Acerca.exe');       { uAcerca (Axel) todavia no existe }
+  frmAcerca.ShowModal;
 end;
 
 procedure TfrmPrincipal.btn0Click(Sender: TObject);
@@ -197,6 +333,11 @@ begin
   FUsuario := 'DEMO';
   lblSesion.Caption := 'Sesion: DEMO';
   HabilitarMenu(True);
+end;
+
+procedure TfrmPrincipal.miAcercaDeClick(Sender: TObject);
+begin
+  frmAcerca.ShowModal;
 end;
 
 procedure TfrmPrincipal.miSalirClick(Sender: TObject);

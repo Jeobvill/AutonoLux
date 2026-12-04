@@ -86,34 +86,39 @@ object frmCalor: TfrmCalor
       StyleElements = [seClient, seBorder]
       OnClick = rgPeriodoClick
     end
-    object btnVerEmu: TBitBtn
+    object btnVerEmu: TPanel
       Left = 16
       Top = 368
       Width = 130
       Height = 36
       Caption = 'Ver emu'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 2
       StyleElements = [seClient, seBorder]
       OnClick = btnVerEmuClick
     end
-    object btnVolver: TBitBtn
+    object btnVolver: TPanel
       Left = 160
       Top = 368
       Width = 130
       Height = 36
-      Cancel = True
       Caption = 'Volver'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -14
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 3
       StyleElements = [seClient, seBorder]

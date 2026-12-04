@@ -3,8 +3,8 @@
 ; Guardar como: Reporte.asm
 ; Pantalla: Reporte del dia (LCD e Impresora). Escribe reporte.txt.
 ; Programa independiente: se compila a Reporte.exe (emu8086).
-; Necesita Biblioteca.txt, Dispositivos.asm y Dispositivos_Datos.asm en la misma carpeta.
-; Los valores del resumen son datos de ejemplo (se cambian en TextoReporte y en los renglones).
+; Necesita Biblioteca.txt, Dispositivos.asm, Dispositivos_Datos.asm, Copiar.asm y EstadoLuces.asm en la misma carpeta.
+; Los valores del resumen se calculan al abrir: visitantes.txt, mapa.txt, iluminacion.txt, config.txt y la fecha/hora de DOS.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 INCLUDE Biblioteca.txt
@@ -13,17 +13,15 @@ INCLUDE Biblioteca.txt
 .STACK 100H
 
 .DATA
-    ID                DW ?          ; handle de archivo (lo usa la biblioteca)
+    ID                DW ?
     RutaRaiz          DB "C:\AutonoLux",0
     RutaAxel          DB "C:\AutonoLux\Axel",0
     RutaReporte       DB "C:\AutonoLux\Axel\reporte.txt",0
 
-; ---- Notas del operador (maximo 3). Inician vacias
 NotasCapturadas   DB 0
 LongitudTrabajo   DW 0
 FinDeLinea        DB 13,10
 
-; ---- Cada nota es un buffer de DOS: maximo, longitud y texto
 Nota1             DB 61
 Nota1Longitud     DB 0
 Nota1Texto        DB 62 DUP(0)
@@ -34,65 +32,152 @@ Nota3             DB 61
 Nota3Longitud     DB 0
 Nota3Texto        DB 62 DUP(0)
 
-; ---- Textos cortos y mensajes (74 caracteres cada mensaje)
 MensajeErrorArchivo DB "No se pudo abrir el archivo. Pulse una tecla.$"
 MensajeGuardado   DB "   Reporte guardado en reporte.txt. Presione una tecla para continuar.    "
 MensajeImpreso    DB "   Reporte enviado a la impresora. Presione una tecla para continuar.     "
 MensajeNotasLlenas DB "   Maximo 3 notas por reporte. Presione una tecla para continuar.         "
 
-; ---- Texto del reporte (420 bytes): se guarda en reporte.txt y se imprime
-TextoReporte      DB "AUTONOLUX - REPORTE DEL DIA",13,10
-                  DB "Fecha: 13/10/2026   Hora: 18:00",13,10
-                  DB "RESUMEN: entradas 143, salidas 126, pico 38 personas a las 11:30",13,10
-                  DB "Permanencia promedio: 47 min. Ocupacion: 4 de 6 zonas, 17 personas (28%)",13,10
-                  DB "ZONAS: mas concurrida Lectura Silenciosa (38%), menos Estantes A-F (3%)",13,10
-                  DB "ENERGIA: 2.726 kWh, costo $6.81, sin automatizacion 7.98 kWh",13,10
-                  DB "AHORRO: 65.8% ($13.61)",13,10
-                  DB "INCIDENCIAS: 4 cambios manuales de luz, 0 alertas",13,10
+TextoReporte     DB "AUTONOLUX - REPORTE DEL DIA",13,10
+                  DB "Fecha: "
+TFecha            DB "00/00/0000"
+                  DB "   Hora: "
+THora             DB "00:00",13,10
+                  DB "VISITANTES: entradas "
+TEnt              DB "000"
+                  DB ", salidas "
+TSal              DB "000"
+                  DB ", pico "
+TPico             DB "000"
+                  DB ", en sala "
+TSala             DB "000",13,10
+                  DB "OCUPACION: "
+TZOc              DB "0"
+                  DB " de 6 zonas, "
+TPers             DB "000"
+                  DB " personas (aforo maximo "
+TAforo            DB "000"
+                  DB ")",13,10
+                  DB "ILUMINACION: "
+TZLuz             DB "0"
+                  DB " zonas con luz, "
+TLamp             DB "000"
+                  DB " lamparas, "
+TManual           DB "0"
+                  DB " en modo manual",13,10
+                  DB "ENERGIA: potencia "
+TPot              DB "000"
+                  DB " W, sin automatizacion "
+TPotSin           DB "000"
+                  DB " W",13,10
+                  DB "AHORRO: "
+TAhorro           DB "000"
+                  DB " %",13,10
                   DB "NOTAS:",13,10
 
-; ---- Renglones comunes (banner AUTONOLUX) y propios de la pantalla
 LineaMarco        DB "+==========================================================================+"
 Logo1             DB "|             _   _   _ _____ ___  _   _  ___  _    _   ___  __            |"
 Logo2             DB "|               / \ | | | |_   _/ _ \| \ | |/ _ \| |  | | | \ \/ /         |"
 Logo3             DB "|              / _ \| | | | | || | | |  \| | | | | |  | | | |\  /          |"
 Logo4             DB "|             / ___ \ |_| | | || |_| | |\  | |_| | |__| |_| |/  \          |"
 Logo5             DB "|            /_/   \_\___/  |_| \___/|_| \_|\___/|_____\___//_/\_\         |"
-ReporteRen07       DB "|  REPORTE DEL DIA              Fecha: 13/10/2026      Hora: 18:00         |"
+ReporteRen07      DB "|  REPORTE DEL DIA              Fecha: "
+RFecha            DB "00/00/0000"
+                  DB "      Hora: "
+RHora             DB "00:00"
+                  DB "         |"
 ReporteRen08       DB "|--------------------------------------------------------------------------|"
 ReporteRen09       DB "| RESUMEN GENERAL                                                          |"
-ReporteRen10       DB "|   Entradas: 143    Salidas: 126    Pico: 38 personas a las 11:30         |"
-ReporteRen11       DB "|   Permanencia promedio: 47 min     Ocupacion: 4/6 zonas, 17 pers. (28%)  |"
+ReporteRen10      DB "|   Entradas: "
+REnt              DB "000"
+                  DB "    Salidas: "
+RSal              DB "000"
+                  DB "    Pico: "
+RPico             DB "000"
+                  DB " personas                    |"
+ReporteRen11      DB "|   En sala ahora: "
+RSala             DB "000"
+                  DB "   Aforo maximo: "
+RAforo            DB "000"
+                  DB "   Zonas ocupadas: "
+RZOc              DB "0"
+                  DB "/6, "
+RPers             DB "000"
+                  DB " pers.|"
 ReporteRen12       DB "| ZONAS Y ENERGIA                                                          |"
-ReporteRen13       DB "|   Mas concurrida: Lectura Silenciosa 38%      Menos: Estantes A-F 3%     |"
-ReporteRen14       DB "|   Consumo: 2.726 kWh   Costo: $6.81   Sin automatizacion: 7.98 kWh       |"
-ReporteRen15       DB "|   AHORRO: 65.8% ($13.61) frente a luces siempre encendidas               |"
+ReporteRen13      DB "|   Zonas con luz encendida: "
+RZLuz             DB "0"
+                  DB " de 6        Lamparas encendidas: "
+RLamp             DB "000"
+                  DB "        |"
+ReporteRen14      DB "|   Potencia encendida: "
+RPot              DB "000"
+                  DB " W        Sin automatizacion: "
+RPotSin           DB "000"
+                  DB " W             |"
+ReporteRen15      DB "|   AHORRO: "
+RAhorro           DB "000"
+                  DB " % frente a luces siempre encendidas                        |"
 ReporteRen16       DB "| INCIDENCIAS                                                              |"
-ReporteRen17       DB "|   Cambios manuales de luz: 4        Alertas: 0                           |"
+ReporteRen17      DB "|   Zonas en modo manual: "
+RManual           DB "0"
+                  DB "        Zonas en modo automatico: "
+RAuto             DB "0"
+                  DB "             |"
 ReporteRen18       DB "| NOTAS DEL OPERADOR  ([N] agrega, maximo 3)                               |"
 ReporteRen19       DB "|   1.                                                                     |"
 ReporteRen20       DB "|   2.                                                                     |"
 ReporteRen21       DB "|   3.                                                                     |"
 ReporteRen22       DB "|  [N] Nota   [G] Guardar   [I] Imprimir   [ESC] Volver                    |"
 
-; ---- Datos de los devices (LED_Display, Stepper_motor y LCD)
+RutaMapa          DB "C:\AutonoLux\Jesus\mapa.txt",0
+RutaIluminacion   DB "C:\AutonoLux\Jesus\iluminacion.txt",0
+RutaVisitantes    DB "C:\AutonoLux\Jesus\visitantes.txt",0
+RutaConfiguracion DB "C:\AutonoLux\Sergio\config.txt",0
+BufferMapa        DB 1872 DUP(0)
+BufferIlum        DB 180 DUP(0)
+PlantillaLuz      DB "Zona 1 modo A luz 0 int 100%",13,10
+BufferLogIlum     DB 1800 DUP(0)
+BytesLog          DW 0
+PosLog            DW 0
+RegistroVis       DB 58 DUP(0)
+BufferConfig      DB 256 DUP(0)
+TextoNumero       DB "000"
+VisSala           DW 0
+VisEntradas       DW 0
+VisSalidas        DW 0
+VisPico           DW 0
+AforoMaximo       DW 60
+WattsLampara      DW 18
+LamparasPorZona   DW 4
+ZonasOcupadas     DW 0
+PersonasZonas     DW 0
+ZonasConLuz       DW 0
+ZonasManual       DW 0
+LamparasOn        DW 0
+PotenciaOn        DW 0
+PotenciaSinAuto   DW 0
+AhorroPorcentaje  DW 0
+OffsetsPersonas   DW 872,896,920,1262,1286,1310
+PorcentajeZonas   DB 0,17,33,50,67,83,100
+
 INCLUDE Dispositivos_Datos.asm
 
 .CODE
 Inicio:
     MOV AX,@DATA
     MOV DS,AX
-    MOV ES,AX                   ; ES = DS, necesario para IMPCAD_COLOR
-    CREAR_CARPETA RutaRaiz      ; si ya existe, DOS da error y se ignora
+    MOV ES,AX
+    CREAR_CARPETA RutaRaiz
     CREAR_CARPETA RutaAxel
+    CALL LeerDatosReporte
+    CALL ArmarReporte
     CALL ControlReporte
 Fin:
-    MOV AX,4C00H                ; termina con codigo 0
+    MOV AX,4C00H
     INT 21H
 
 ;==================== REPORTE DEL DIA ====================
 
-; Teclas: N nota, G guardar, I imprimir, ESC volver
 ControlReporte PROC
     MOV NotasCapturadas,0
 ReporteRedibujar:
@@ -100,7 +185,7 @@ ReporteRedibujar:
     CALL PintarNotas
     CURSOR 22,60,0
     RASTREO
-    CMP AL,27                   ; ESC
+    CMP AL,27
     JE ReporteSalir
     CMP AL,'N'
     JE ReporteNota
@@ -122,7 +207,6 @@ ReporteSalir:
     RET
 ControlReporte ENDP
 
-; Dibuja la pantalla del reporte (renglones fijos)
 DibujarReporte PROC
     SCROLL_ARRIBA 0,0,0,24,79,1Fh
     IMPCAD_COLOR LineaMarco,76,0,0,0,0,1Bh
@@ -154,7 +238,6 @@ DibujarReporte ENDP
 
 ;==================== NOTAS ====================
 
-; Captura la nota que sigue (renglones 19, 20 y 21). Maximo 3
 CapturarNota PROC
     MOV AL,NotasCapturadas
     CMP AL,3
@@ -182,7 +265,6 @@ NotasLlenas:
     RET
 CapturarNota ENDP
 
-; Dibuja las notas ya capturadas sobre la pantalla
 PintarNotas PROC
     CMP NotasCapturadas,0
     JE FinPintarNotas
@@ -197,8 +279,6 @@ FinPintarNotas:
     RET
 PintarNotas ENDP
 
-
-; Escribe las notas capturadas en reporte.txt
 EscribirNotas PROC
     CMP NotasCapturadas,0
     JE FinEscribirNotas
@@ -213,8 +293,6 @@ FinEscribirNotas:
     RET
 EscribirNotas ENDP
 
-
-; Manda las notas capturadas a la impresora
 ImprimirNotas PROC
     CMP NotasCapturadas,0
     JE FinImprimirNotas
@@ -229,8 +307,6 @@ FinImprimirNotas:
     RET
 ImprimirNotas ENDP
 
-
-; Nota 1: renglon 19
 PintarNota1 PROC
     MOV AL,Nota1Longitud
     MOV AH,0
@@ -259,7 +335,6 @@ ImprimirNota1 PROC
     RET
 ImprimirNota1 ENDP
 
-; Nota 2: renglon 20
 PintarNota2 PROC
     MOV AL,Nota2Longitud
     MOV AH,0
@@ -288,7 +363,6 @@ ImprimirNota2 PROC
     RET
 ImprimirNota2 ENDP
 
-; Nota 3: renglon 21
 PintarNota3 PROC
     MOV AL,Nota3Longitud
     MOV AH,0
@@ -317,15 +391,13 @@ ImprimirNota3 PROC
     RET
 ImprimirNota3 ENDP
 
-
 ;==================== GUARDAR E IMPRIMIR ====================
 
-; Escribe reporte.txt: resumen + notas, y avisa en el LCD
 GuardarReporte PROC
     CREAR_ARCHIVO RutaReporte,32
     MOV ID,AX
     JC ErrorAlGuardarReporte
-    ESCRIBIR_ARCHIVO ID,420,TextoReporte
+    ESCRIBIR_ARCHIVO ID,318,TextoReporte
     CALL EscribirNotas
     CERRAR_ARCHIVO ID
     CALL MostrarLcdGuardado
@@ -339,10 +411,9 @@ ErrorAlGuardarReporte:
     RET
 GuardarReporte ENDP
 
-; Imprime resumen + notas y hace salto de pagina
 ImprimirReporte PROC
     LEA SI,TextoReporte
-    MOV CX,420
+    MOV CX,318
     CALL EnviarAImpresora
     CALL ImprimirNotas
     NEWPAGE
@@ -351,7 +422,6 @@ ImprimirReporte PROC
     RET
 ImprimirReporte ENDP
 
-; Manda a la impresora CX caracteres desde [SI]
 EnviarAImpresora PROC
     CMP CX,0
     JE FinEnviarAImpresora
@@ -367,16 +437,357 @@ EnviarAImpresora ENDP
 
 ;==================== LCD ====================
 
-; LCD: Reporte guardado
 MostrarLcdGuardado PROC
     CALL LimpiarLcd
-    MOV DX,2040h                ; linea 1
+    MOV DX,2040h
     LEA SI,LcdGuardado
     CALL EscribirLcd
     RET
 MostrarLcdGuardado ENDP
 
-; Procedimientos de los devices (LED_Display, Stepper_motor y LCD)
+;==================== DATOS REALES DEL REPORTE ====================
+
+ParseDigitos PROC
+    XOR AX,AX
+ParseSiguiente:
+    CMP CX,0
+    JE FinParse
+    MOV BL,[DI]
+    CMP BL,'0'
+    JC ParseSalta
+    CMP BL,':'
+    JNC ParseSalta
+    MOV DX,10
+    MUL DX
+    SUB BL,'0'
+    MOV BH,0
+    ADD AX,BX
+ParseSalta:
+    ADD DI,1
+    SUB CX,1
+    JMP ParseSiguiente
+FinParse:
+    RET
+ParseDigitos ENDP
+
+BuscarOpcion PROC
+    MOV SI,0
+BuscarSiguiente:
+    CMP SI,240
+    JNC OpcionNoEsta
+    CMP BufferConfig[SI],'O'
+    JNE AvanzarBusqueda
+    CMP BufferConfig[SI+7],AL
+    JNE AvanzarBusqueda
+    ADD SI,10
+    RET
+AvanzarBusqueda:
+    ADD SI,1
+    JMP BuscarSiguiente
+OpcionNoEsta:
+    MOV SI,0
+    RET
+BuscarOpcion ENDP
+
+LeerNumeroConfig PROC
+    XOR AX,AX
+NumeroSiguiente:
+    MOV BL,BufferConfig[SI]
+    CMP BL,'0'
+    JC FinNumeroConfig
+    CMP BL,':'
+    JNC FinNumeroConfig
+    MOV DX,10
+    MUL DX
+    SUB BL,'0'
+    MOV BH,0
+    ADD AX,BX
+    ADD SI,1
+    JMP NumeroSiguiente
+FinNumeroConfig:
+    RET
+LeerNumeroConfig ENDP
+
+LeerDatosReporte PROC
+    ABRIR_ARCHIVO RutaConfiguracion,0
+    JC LeerVisitantes
+    LEER_ARCHIVO 255,BufferConfig,ID
+    CERRAR_ARCHIVO ID
+    MOV AL,'2'
+    CALL BuscarOpcion
+    CMP SI,0
+    JE ConfigWatts
+    CALL LeerNumeroConfig
+    CMP AX,0
+    JE ConfigWatts
+    MOV AforoMaximo,AX
+ConfigWatts:
+    MOV AL,'3'
+    CALL BuscarOpcion
+    CMP SI,0
+    JE LeerVisitantes
+    CALL LeerNumeroConfig
+    CMP AX,0
+    JE LeerVisitantes
+    MOV WattsLampara,AX
+LeerVisitantes:
+    ABRIR_ARCHIVO RutaVisitantes,0
+    JC LeerMapaReal
+VisitantesOtro:
+    LEER_ARCHIVO 58,RegistroVis,ID
+    JC VisitantesFin
+    CMP AX,58
+    JE VisitantesOtro
+VisitantesFin:
+    CERRAR_ARCHIVO ID
+    MOV CX,3
+    LEA DI,RegistroVis+19
+    CALL ParseDigitos
+    MOV VisSala,AX
+    MOV CX,3
+    LEA DI,RegistroVis+32
+    CALL ParseDigitos
+    MOV VisEntradas,AX
+    MOV CX,3
+    LEA DI,RegistroVis+44
+    CALL ParseDigitos
+    MOV VisSalidas,AX
+    MOV CX,3
+    LEA DI,RegistroVis+53
+    CALL ParseDigitos
+    MOV VisPico,AX
+LeerMapaReal:
+    ABRIR_ARCHIVO RutaMapa,0
+    JC LeerIlumReal
+    LEER_ARCHIVO 1872,BufferMapa,ID
+    CERRAR_ARCHIVO ID
+    MOV BP,0
+MapaSiguienteZona:
+    MOV BX,BP
+    ADD BX,BX
+    MOV SI,OffsetsPersonas[BX]
+    LEA DI,BufferMapa
+    ADD DI,SI
+    MOV CX,3
+    CALL ParseDigitos
+    CMP AX,0
+    JE MapaZonaVacia
+    ADD ZonasOcupadas,1
+    ADD PersonasZonas,AX
+MapaZonaVacia:
+    ADD BP,1
+    CMP BP,6
+    JNE MapaSiguienteZona
+LeerIlumReal:
+    CALL CargarEstadoLuces
+    XOR SI,SI
+IlumSiguiente:
+    CMP BufferIlum[SI+18],'1'
+    JNE IlumRevisaModo
+    ADD ZonasConLuz,1
+IlumRevisaModo:
+    CMP BufferIlum[SI+12],'M'
+    JNE IlumAvanza
+    ADD ZonasManual,1
+IlumAvanza:
+    ADD SI,30
+    CMP SI,180
+    JC IlumSiguiente
+CalcularEnergia:
+    MOV AX,ZonasConLuz
+    MOV BX,LamparasPorZona
+    MUL BX
+    MOV LamparasOn,AX
+    MOV BX,WattsLampara
+    MUL BX
+    MOV PotenciaOn,AX
+    MOV AX,6
+    MOV BX,LamparasPorZona
+    MUL BX
+    MOV BX,WattsLampara
+    MUL BX
+    MOV PotenciaSinAuto,AX
+    MOV BX,ZonasConLuz
+    MOV AL,100
+    SUB AL,PorcentajeZonas[BX]
+    MOV AH,0
+    MOV AhorroPorcentaje,AX
+    RET
+LeerDatosReporte ENDP
+
+PonerNum3 PROC
+    PUSH AX
+    PUSH DI
+    MOV TextoNumero,'0'
+    MOV TextoNumero+1,'0'
+    MOV TextoNumero+2,'0'
+Num3Cien:
+    CMP AX,100
+    JC Num3Diez
+    SUB AX,100
+    ADD TextoNumero,1
+    JMP Num3Cien
+Num3Diez:
+    CMP AX,10
+    JC Num3Unidades
+    SUB AX,10
+    ADD TextoNumero+1,1
+    JMP Num3Diez
+Num3Unidades:
+    ADD TextoNumero+2,AL
+    CMP TextoNumero,'0'
+    JNE Num3Copiar
+    MOV TextoNumero,' '
+    CMP TextoNumero+1,'0'
+    JNE Num3Copiar
+    MOV TextoNumero+1,' '
+Num3Copiar:
+    MOV AL,TextoNumero
+    MOV [DI],AL
+    MOV AL,TextoNumero+1
+    MOV [DI+1],AL
+    MOV AL,TextoNumero+2
+    MOV [DI+2],AL
+    POP DI
+    POP AX
+    RET
+PonerNum3 ENDP
+
+PonerNum1 PROC
+    ADD AL,'0'
+    MOV [DI],AL
+    RET
+PonerNum1 ENDP
+
+PonerNum2 PROC
+    MOV AH,0
+    AAM
+    ADD AX,3030H
+    MOV [DI],AH
+    MOV [DI+1],AL
+    RET
+PonerNum2 ENDP
+
+PonerFechaHora PROC
+    PUSH SI
+    PUSH DI
+    MOV AH,2Ah
+    INT 21H
+    POP DI
+    PUSH CX
+    PUSH DX
+    MOV AL,DL
+    CALL PonerNum2
+    MOV BYTE PTR [DI+2],'/'
+    POP DX
+    ADD DI,3
+    MOV AL,DH
+    CALL PonerNum2
+    MOV BYTE PTR [DI+2],'/'
+    ADD DI,3
+    POP CX
+    MOV AX,CX
+    SUB AX,2000
+    MOV BYTE PTR [DI],'2'
+    MOV BYTE PTR [DI+1],'0'
+    ADD DI,2
+    CALL PonerNum2
+    MOV AH,2Ch
+    INT 21H
+    POP DI
+    PUSH CX
+    MOV AL,CH
+    CALL PonerNum2
+    MOV BYTE PTR [DI+2],':'
+    POP CX
+    ADD DI,3
+    MOV AL,CL
+    CALL PonerNum2
+    RET
+PonerFechaHora ENDP
+
+ArmarReporte PROC
+    LEA DI,RFecha
+    LEA SI,RHora
+    CALL PonerFechaHora
+    LEA DI,TFecha
+    LEA SI,THora
+    CALL PonerFechaHora
+    MOV AX,VisEntradas
+    LEA DI,REnt
+    CALL PonerNum3
+    LEA DI,TEnt
+    CALL PonerNum3
+    MOV AX,VisSalidas
+    LEA DI,RSal
+    CALL PonerNum3
+    LEA DI,TSal
+    CALL PonerNum3
+    MOV AX,VisPico
+    LEA DI,RPico
+    CALL PonerNum3
+    LEA DI,TPico
+    CALL PonerNum3
+    MOV AX,VisSala
+    LEA DI,RSala
+    CALL PonerNum3
+    LEA DI,TSala
+    CALL PonerNum3
+    MOV AX,AforoMaximo
+    LEA DI,RAforo
+    CALL PonerNum3
+    LEA DI,TAforo
+    CALL PonerNum3
+    MOV AX,ZonasOcupadas
+    LEA DI,RZOc
+    CALL PonerNum1
+    LEA DI,TZOc
+    CALL PonerNum1
+    MOV AX,PersonasZonas
+    LEA DI,RPers
+    CALL PonerNum3
+    LEA DI,TPers
+    CALL PonerNum3
+    MOV AX,ZonasConLuz
+    LEA DI,RZLuz
+    CALL PonerNum1
+    LEA DI,TZLuz
+    CALL PonerNum1
+    MOV AX,LamparasOn
+    LEA DI,RLamp
+    CALL PonerNum3
+    LEA DI,TLamp
+    CALL PonerNum3
+    MOV AX,ZonasManual
+    LEA DI,RManual
+    CALL PonerNum1
+    LEA DI,TManual
+    CALL PonerNum1
+    MOV AX,6
+    SUB AX,ZonasManual
+    LEA DI,RAuto
+    CALL PonerNum1
+    MOV AX,PotenciaOn
+    LEA DI,RPot
+    CALL PonerNum3
+    LEA DI,TPot
+    CALL PonerNum3
+    MOV AX,PotenciaSinAuto
+    LEA DI,RPotSin
+    CALL PonerNum3
+    LEA DI,TPotSin
+    CALL PonerNum3
+    MOV AX,AhorroPorcentaje
+    LEA DI,RAhorro
+    CALL PonerNum3
+    LEA DI,TAhorro
+    CALL PonerNum3
+    RET
+ArmarReporte ENDP
+
 INCLUDE Dispositivos.asm
+
+INCLUDE Copiar.asm
+INCLUDE EstadoLuces.asm
 
 END Inicio

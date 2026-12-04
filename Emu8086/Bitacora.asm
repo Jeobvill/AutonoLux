@@ -14,40 +14,40 @@ INCLUDE Biblioteca.txt
 .STACK 100H
 
 .DATA
-    ID                DW ?          ; handle de archivo (lo usa la biblioteca)
+    ID                DW ?
     RutaRaiz          DB "C:\AutonoLux",0
     RutaDaniel        DB "C:\AutonoLux\Daniel",0
     RutaBitacora      DB "C:\AutonoLux\Daniel\bitacora.txt",0
 
-; ---- Registros en memoria (hasta 24 registros de 78 bytes)
-BytesLeidos            DW 0     ; bytes que devolvio la lectura del archivo
-BytesEnMemoria         DW 0     ; registros completos x 78
+BytesLeidos            DW 0
+BytesEnMemoria         DW 0
 RegistrosEnMemoria     DB 0
-RegistrosVisibles      DB 0     ; los que cumplen el filtro de zona
-RegistrosContados      DB 0     ; al pintar: cuantos visibles ya se revisaron
+RegistrosVisibles      DB 0
+RegistrosContados      DB 0
 PrimerRegistroDePagina DB 0
-LimiteDePagina         DB 0     ; primer registro de la pagina + 8
-PaginaActual           DB 0     ; empieza en 0
+LimiteDePagina         DB 0
+PaginaActual           DB 0
 TotalPaginas           DB 1
-FiltroDeZona           DB '0'   ; '0' = todas, '1' a '6' = una zona
-CumpleFiltro           DB 0     ; resultado de RegistroCumpleFiltro
+FiltroDeZona           DB '0'
+CumpleFiltro           DB 0
 RenglonActual          DB 0
-ErrorDeArchivo         DB 0     ; 1 = no se pudo leer bitacora.txt
+ErrorDeArchivo         DB 0
 
-; ---- Evento nuevo
-TipoDeEvento           DB 'M'   ; 'M' manual (lo escribe el operador), 'R' ronda del Robot
+ComandoRobot           DB 0
+DatoRobot              DB 0
+PasosRobot             DB 0
+TipoDeEvento           DB 'M'
 ZonaDelEvento          DB '1'
 LongitudEvento         DW 0
-RellenoEvento          DW 0     ; espacios que faltan para llegar a 30
-CapturaEvento          DB 31,0,32 DUP(0)    ; buffer de DOS: maximo, longitud y texto
+RellenoEvento          DW 0
+CapturaEvento          DB 31,0,32 DUP(0)
 
-; ---- Pedazos del registro de bitacora.txt (78 bytes por evento)
 TextoInicioDeRegistro  DB "| "
-TextoHora              DB "10:42"           ; hora fija (no hay reloj en la biblioteca)
+TextoHora              DB "00:00"
 TextoAntesDeZona       DB "  Z"
 TextoEspacio           DB " "
 TextoDosEspacios       DB "  "
-TextoRellenoEvento     DB "                              "     ; 30 espacios
+TextoRellenoEvento     DB "                              "
 TextoUsuarioAdmin      DB "ADMIN"
 TextoUsuarioRobot      DB "ROBOT"
 TextoFinDeRegistro     DB "      |",13,10
@@ -59,7 +59,6 @@ NombreZona4            DB "Hemeroteca        "
 NombreZona5            DB "Estantes A-F      "
 NombreZona6            DB "Sala de Grupos    "
 
-; ---- Textos cortos y mensajes
 TextoPagina            DB "1"
 TextoTotalPaginas      DB "1"
 TextoPedirZona         DB "Zona [1-6]: "
@@ -68,13 +67,13 @@ TextoPedirFiltro       DB "Filtrar zona [0=todas, 1-6]: "
 MensajeBitacoraLlena   DB "Bitacora llena (24 registros). Presione una tecla."
 MensajeRondaSinLugar   DB "No caben 6 registros mas para la ronda. Presione una tecla."
 MensajeRondaTerminada  DB "Ronda terminada: 6 zonas verificadas. Presione una tecla."
+MensajeRondaCancelada  DB "Ronda detenida con ESC. Presione una tecla."
+MensajeRondaEnCurso    DB "Robot en ronda... ESC para detenerlo"
 MensajeImpresa         DB "Bitacora enviada a la impresora. Presione una tecla."
 MensajeErrorArchivo    DB "No se pudo abrir el archivo. Pulse una tecla.$"
 
-; ---- Buffer donde se lee bitacora.txt
 BufferBitacora         DB 1872 DUP(?)
 
-; ---- Renglones comunes (banner AUTONOLUX) y propios de la pantalla
 LineaMarco        DB "+==========================================================================+"
 Logo1             DB "|             _   _   _ _____ ___  _   _  ___  _    _   ___  __            |"
 Logo2             DB "|               / \ | | | |_   _/ _ \| \ | |/ _ \| |  | | | \ \/ /         |"
@@ -89,31 +88,29 @@ BitacoraRen18     DB "|---------------------------------------------------------
 BitacoraRen19     DB "| [A] Agregar  [S] Siguiente  [P] Anterior  [F] Filtrar  [I] Imprimir      |"
 BitacoraRen20     DB "| [R] Ronda del Robot  [ESC] Volver                                        |"
 
-; ---- Texto base de bitacora.txt: 8 eventos de ejemplo. Se escribe solo si el archivo no existe
-TextoBitacora     DB "| 08:00  Z1 Recepcion           Presencia detectada, luz ON     AUTO       |",13,10
-                  DB "| 08:12  Z2 Lectura Silenciosa  Presencia detectada, luz ON     AUTO       |",13,10
-                  DB "| 09:30  Z3 Sala de Computo     Luz apagada por inactividad     AUTO       |",13,10
-                  DB "| 10:05  Z2 Lectura Silenciosa  Cambio manual de luz: OFF       ADMIN      |",13,10
-                  DB "| 10:42  Z1 Recepcion           Visita de ronda verificada      ROBOT      |",13,10
-                  DB "| 11:30  Z5 Estantes A-F        Presencia detectada, luz ON     AUTO       |",13,10
-                  DB "| 12:15  Z4 Hemeroteca          Luz apagada por inactividad     AUTO       |",13,10
-                  DB "| 13:00  Z6 Sala de Grupos      Cambio manual de luz: ON        ADMIN      |",13,10
+TextoBitacora     DB "|   (sin eventos registrados todavia)                                      |",13,10
+                  DB "|                                                                          |",13,10
+                  DB "|                                                                          |",13,10
+                  DB "|                                                                          |",13,10
+                  DB "|                                                                          |",13,10
+                  DB "|                                                                          |",13,10
+                  DB "|                                                                          |",13,10
+                  DB "|                                                                          |",13,10
 
 .CODE
 Inicio:
     MOV AX,@DATA
     MOV DS,AX
-    MOV ES,AX                   ; ES = DS, necesario para IMPCAD_COLOR
-    CREAR_CARPETA RutaRaiz      ; si ya existe, DOS da error y se ignora
+    MOV ES,AX
+    CREAR_CARPETA RutaRaiz
     CREAR_CARPETA RutaDaniel
     CALL ControlBitacora
 Fin:
-    MOV AX,4C00H                ; termina con codigo 0
+    MOV AX,4C00H
     INT 21H
 
 ;==================== BITACORA DE EVENTOS ====================
 
-; Teclas: A agregar, S siguiente, P anterior, F filtrar, I imprimir, R ronda, ESC volver
 ControlBitacora PROC
     MOV ErrorDeArchivo,0
     CALL CargarBitacora
@@ -122,7 +119,7 @@ ControlBitacora PROC
 BitacoraRedibujar:
     CALL DibujarBitacora
     RASTREO
-    CMP AL,27                   ; ESC
+    CMP AL,27
     JE BitacoraSalir
     CMP AL,'A'
     JE BitacoraTeclaAgregar
@@ -159,10 +156,8 @@ BitacoraSalir:
     RET
 ControlBitacora ENDP
 
-
 ;==================== ARCHIVO ====================
 
-; Lee bitacora.txt al buffer y cuenta los registros. Si no existe, lo crea con los de ejemplo
 CargarBitacora PROC
     ABRIR_ARCHIVO RutaBitacora,0
     JC BitacoraNoExiste
@@ -186,7 +181,6 @@ ErrorAlLeerBitacora:
     RET
 CargarBitacora ENDP
 
-; Crea bitacora.txt con 8 eventos de ejemplo (solo cuando todavia no existe)
 CrearBitacoraInicial PROC
     CREAR_ARCHIVO RutaBitacora,32
     MOV ID,AX
@@ -195,14 +189,13 @@ CrearBitacoraInicial PROC
     RET
 CrearBitacoraInicial ENDP
 
-; Cada 78 bytes leidos es un registro
 ContarRegistros PROC
     MOV RegistrosEnMemoria,0
     MOV BytesEnMemoria,0
     MOV AX,BytesLeidos
 ContarSiguienteRegistro:
     CMP AX,78
-    JC FinContarRegistros       ; quedan menos de 78 bytes
+    JC FinContarRegistros
     SUB AX,78
     ADD RegistrosEnMemoria,1
     ADD BytesEnMemoria,78
@@ -211,19 +204,18 @@ FinContarRegistros:
     RET
 ContarRegistros ENDP
 
-; Agrega un registro al final de bitacora.txt.
-; Al leer el archivo completo el puntero queda al final, y lo que se escribe despues se agrega.
-; Entrada: TipoDeEvento, ZonaDelEvento y, si es 'M', LongitudEvento y CapturaEvento
 AgregarEventoABitacora PROC
     ABRIR_ARCHIVO RutaBitacora,2
     JC FinAgregarEvento
     LEER_ARCHIVO 1872,BufferBitacora,ID
     JC FinAgregarEvento
     CMP AX,1872
-    JC AgregarHayLugar          ; menos de 24 registros
-    CERRAR_ARCHIVO ID           ; bitacora llena
+    JC AgregarHayLugar
+    CERRAR_ARCHIVO ID
     RET
 AgregarHayLugar:
+    MOV DI,OFFSET TextoHora
+    CALL HoraEnTexto
     ESCRIBIR_ARCHIVO ID,2,TextoInicioDeRegistro
     ESCRIBIR_ARCHIVO ID,5,TextoHora
     ESCRIBIR_ARCHIVO ID,3,TextoAntesDeZona
@@ -239,11 +231,11 @@ AgregarEventoDeRonda:
     MOV LongitudEvento,26
     ESCRIBIR_ARCHIVO ID,26,TextoEventoRonda
 AgregarRellenarEvento:
-    MOV AX,30                   ; el evento ocupa 30 posiciones
+    MOV AX,30
     SUB AX,LongitudEvento
     MOV RellenoEvento,AX
     CMP RellenoEvento,0
-    JE AgregarEscribirUsuario   ; escribir 0 bytes borraria el archivo
+    JE AgregarEscribirUsuario
     ESCRIBIR_ARCHIVO ID,RellenoEvento,TextoRellenoEvento
 AgregarEscribirUsuario:
     ESCRIBIR_ARCHIVO ID,2,TextoDosEspacios
@@ -260,7 +252,25 @@ FinAgregarEvento:
     RET
 AgregarEventoABitacora ENDP
 
-; Escribe los 18 caracteres del nombre de la zona ZonaDelEvento
+HoraEnTexto PROC
+    MOV AH,2Ch
+    INT 21H
+    PUSH CX
+    MOV AL,CH
+    AAM
+    ADD AX,3030H
+    MOV [DI],AH
+    MOV [DI+1],AL
+    MOV BYTE PTR [DI+2],':'
+    POP CX
+    MOV AL,CL
+    AAM
+    ADD AX,3030H
+    MOV [DI+3],AH
+    MOV [DI+4],AL
+    RET
+HoraEnTexto ENDP
+
 EscribirNombreDeZona PROC
     CMP ZonaDelEvento,'1'
     JNE NombreNoEsZona1
@@ -291,15 +301,12 @@ NombreNoEsZona5:
     RET
 EscribirNombreDeZona ENDP
 
-
 ;==================== FILTRO Y PAGINAS ====================
 
-; Entrada: SI = inicio del registro en BufferBitacora.  Salida: CumpleFiltro (1 o 0)
-; La zona de cada registro es el caracter del byte 10 (la X de "ZX")
 RegistroCumpleFiltro PROC
     MOV AL,FiltroDeZona
     CMP AL,'0'
-    JE RegistroSiCumple         ; sin filtro: entran todos
+    JE RegistroSiCumple
     MOV AL,BufferBitacora[SI+10]
     CMP AL,FiltroDeZona
     JE RegistroSiCumple
@@ -310,7 +317,6 @@ RegistroSiCumple:
     RET
 RegistroCumpleFiltro ENDP
 
-; Cuenta los registros que cumplen el filtro
 CalcularRegistrosVisibles PROC
     MOV RegistrosVisibles,0
     MOV SI,0
@@ -328,7 +334,6 @@ FinCalcularVisibles:
     RET
 CalcularRegistrosVisibles ENDP
 
-; Paginas de 8 registros: cada vez que quedan registros se suma una pagina y se restan 8
 CalcularPaginas PROC
     MOV AL,RegistrosVisibles
     MOV TotalPaginas,0
@@ -337,18 +342,17 @@ PaginasSiguiente:
     JE FinCalcularPaginas
     ADD TotalPaginas,1
     CMP AL,8
-    JC FinCalcularPaginas       ; quedaban menos de 8
+    JC FinCalcularPaginas
     SUB AL,8
     JMP PaginasSiguiente
 FinCalcularPaginas:
     CMP TotalPaginas,0
     JNE PaginasListas
-    MOV TotalPaginas,1          ; sin registros se muestra la pagina 1 de 1
+    MOV TotalPaginas,1
 PaginasListas:
     RET
 CalcularPaginas ENDP
 
-; Primer registro de la pagina actual = PaginaActual x 8 (sumando 8 por pagina)
 CalcularPrimerRegistro PROC
     MOV PrimerRegistroDePagina,0
     MOV CL,PaginaActual
@@ -369,7 +373,7 @@ IrPaginaSiguiente PROC
     MOV AL,PaginaActual
     ADD AL,1
     CMP AL,TotalPaginas
-    JE FinPaginaSiguiente       ; ya es la ultima pagina
+    JE FinPaginaSiguiente
     ADD PaginaActual,1
 FinPaginaSiguiente:
     RET
@@ -377,16 +381,14 @@ IrPaginaSiguiente ENDP
 
 IrPaginaAnterior PROC
     CMP PaginaActual,0
-    JE FinPaginaAnterior        ; ya es la primera pagina
+    JE FinPaginaAnterior
     SUB PaginaActual,1
 FinPaginaAnterior:
     RET
 IrPaginaAnterior ENDP
 
-
 ;==================== DIBUJO ====================
 
-; Dibuja el marco, la pagina y los registros de la pagina actual
 DibujarBitacora PROC
     CALL CalcularRegistrosVisibles
     CALL CalcularPaginas
@@ -401,7 +403,7 @@ DibujarBitacora PROC
     IMPCAD_COLOR BitacoraRen07,76,7,0,0,0,1Eh
     IMPCAD_COLOR BitacoraRen08,76,8,0,0,0,17h
     IMPCAD_COLOR BitacoraRen09,76,9,0,0,0,1Eh
-    MOV RenglonActual,10        ; renglones 10 a 17: lugar de los 8 registros
+    MOV RenglonActual,10
 DibujarRenglonVacio:
     IMPCAD_COLOR BitacoraRenVacio,76,RenglonActual,0,0,0,1Fh
     ADD RenglonActual,1
@@ -414,7 +416,7 @@ DibujarRenglonVacio:
     IMPCAD_COLOR BitacoraRenVacio,76,22,0,0,0,1Fh
     IMPCAD_COLOR LineaMarco,76,23,0,0,0,1Bh
     MOV AL,PaginaActual
-    ADD AL,'1'                  ; la pagina 0 se muestra como 1
+    ADD AL,'1'
     MOV TextoPagina,AL
     MOV AL,TotalPaginas
     ADD AL,'0'
@@ -426,8 +428,6 @@ DibujarRenglonVacio:
     RET
 DibujarBitacora ENDP
 
-; Revisa los registros en orden; los que cumplen el filtro se cuentan, y los que caen
-; dentro de la pagina actual se pintan en los renglones 10 a 17
 PintarRegistrosDePagina PROC
     CALL CalcularPrimerRegistro
     MOV RegistrosContados,0
@@ -441,9 +441,9 @@ PintarRevisarRegistro:
     JNE PintarAvanzarRegistro
     MOV AL,RegistrosContados
     CMP AL,PrimerRegistroDePagina
-    JC PintarContarRegistro     ; todavia no llega a la pagina
+    JC PintarContarRegistro
     CMP AL,LimiteDePagina
-    JE FinPintarRegistros       ; ya se pintaron los 8 de la pagina
+    JE FinPintarRegistros
     IMPCAD_COLOR BufferBitacora[SI],76,RenglonActual,0,0,0,1Fh
     ADD RenglonActual,1
 PintarContarRegistro:
@@ -455,10 +455,8 @@ FinPintarRegistros:
     RET
 PintarRegistrosDePagina ENDP
 
-
 ;==================== FORMULARIOS ====================
 
-; Tecla A: pide zona y evento, agrega el registro y vuelve a leer el archivo
 PedirEventoNuevo PROC
     CMP RegistrosEnMemoria,24
     JNE EventoHayLugar
@@ -470,9 +468,9 @@ EventoHayLugar:
     CURSOR 21,15,0
     RASTREO
     CMP AL,'1'
-    JC EventoCancelado          ; menor que '1'
+    JC EventoCancelado
     CMP AL,'7'
-    JC EventoZonaValida         ; '1' a '6'
+    JC EventoZonaValida
 EventoCancelado:
     RET
 EventoZonaValida:
@@ -481,7 +479,7 @@ EventoZonaValida:
     IMPCAD_COLOR TextoPedirEvento,8,22,3,0,0,1Eh
     CURSOR 22,11,0
     LECTURA_CADENA CapturaEvento
-    MOV AL,CapturaEvento+1      ; cuantos caracteres se escribieron
+    MOV AL,CapturaEvento+1
     CMP AL,0
     JE EventoCancelado
     MOV AH,0
@@ -492,15 +490,14 @@ EventoZonaValida:
     RET
 PedirEventoNuevo ENDP
 
-; Tecla F: pide la zona a mostrar (0 = todas)
 PedirFiltro PROC
     IMPCAD_COLOR TextoPedirFiltro,29,21,3,0,0,1Eh
     CURSOR 21,32,0
     RASTREO
     CMP AL,'0'
-    JC FiltroCancelado          ; menor que '0'
+    JC FiltroCancelado
     CMP AL,'7'
-    JC FiltroValido             ; '0' a '6'
+    JC FiltroValido
 FiltroCancelado:
     RET
 FiltroValido:
@@ -509,10 +506,8 @@ FiltroValido:
     RET
 PedirFiltro ENDP
 
-
 ;==================== PRINTER ====================
 
-; Tecla I: manda a la impresora los registros que cumplen el filtro y hace salto de pagina
 ImprimirBitacora PROC
     MOV SI,0
 ImprimirSiguienteRegistro:
@@ -524,7 +519,7 @@ ImprimirSiguienteRegistro:
     ADD SI,78
     JMP ImprimirSiguienteRegistro
 ImprimirEsteRegistro:
-    MOV CX,78                   ; un registro mide 78 bytes (incluye CR LF)
+    MOV CX,78
 ImprimirSiguienteLetra:
     IMPRIMIR BufferBitacora[SI]
     ADD SI,1
@@ -539,68 +534,118 @@ ImprimirTerminar:
     RET
 ImprimirBitacora ENDP
 
-
 ;==================== ROBOT (puertos 9 y 11) ====================
 
-; Tecla R: el Robot recorre las 6 zonas. En cada una avanza, enciende la lampara,
-; se registra la visita y apaga la lampara. Necesita lugar para 6 registros
 RondaDelRobot PROC
     CMP RegistrosEnMemoria,19
-    JC RondaHayLugar            ; hay 18 registros o menos
+    JC RondaHayLugar
     IMPCAD_COLOR MensajeRondaSinLugar,59,21,3,0,0,1Ch
     RASTREO
     RET
 RondaHayLugar:
     MOV TipoDeEvento,'R'
     MOV ZonaDelEvento,'1'
-RondaSiguienteZona:
-    MOV AL,1                    ; 1 = avanzar
+    MOV PasosRobot,0
+    IMPCAD_COLOR MensajeRondaEnCurso,36,21,3,0,0,1Eh
+RondaSiguientePaso:
+    MOV AH,1
+    INT 16H
+    JE RondaSinTecla
+    MOV AH,0
+    INT 16H
+    CMP AL,27
+    JE RondaCancelada
+RondaSinTecla:
+    ADD PasosRobot,1
+    CMP PasosRobot,150
+    JE RondaTerminada
+    MOV AL,4
     CALL EnviarComandoRobot
-    MOV AL,5                    ; 5 = encender la lampara
+    MOV DX,10
+    IN AL,DX
+    MOV DatoRobot,AL
+    CMP AL,255
+    JE RondaGirar
+    CMP AL,8
+    JE RondaLampara
+    CMP AL,7
+    JE RondaLampara
+    MOV AL,1
     CALL EnviarComandoRobot
+    MOV DX,11
+    IN AL,DX
+    CMP AL,4
+    JC RondaSiguientePaso
+RondaGirar:
+    MOV AL,3
+    CALL EnviarComandoRobot
+    JMP RondaSiguientePaso
+RondaLampara:
+    CMP DatoRobot,8
+    JNE RondaRegistrar
+    MOV AL,5
+    CALL EnviarComandoRobot
+RondaRegistrar:
     CALL AgregarEventoABitacora
-    MOV AL,6                    ; 6 = apagar la lampara
-    CALL EnviarComandoRobot
     ADD ZonaDelEvento,1
     CMP ZonaDelEvento,'7'
-    JNE RondaSiguienteZona
+    JE RondaTerminada
+    JMP RondaGirar
+RondaTerminada:
     MOV TipoDeEvento,'M'
     CALL CargarBitacora
     IMPCAD_COLOR MensajeRondaTerminada,57,21,3,0,0,1Ah
     RASTREO
     RET
+RondaCancelada:
+    MOV AL,6
+    CALL EnviarComandoRobot
+    MOV TipoDeEvento,'M'
+    CALL CargarBitacora
+    IMPCAD_COLOR MensajeRondaCancelada,43,21,3,0,0,1Ch
+    RASTREO
+    RET
 RondaDelRobot ENDP
 
-; Entrada: AL = comando. Lo manda al puerto 9 y espera a que el Robot termine (puerto 11).
-; Los puertos y el significado de los bits son un SUPUESTO por confirmar (memoria, 6.3)
 EnviarComandoRobot PROC
+    MOV ComandoRobot,AL
+    CALL EsperarRobotLibre
+    MOV AL,ComandoRobot
     MOV DX,9
     OUT DX,AL
     CALL EsperarUnMomento
-EsperarRobotLibre:
-    MOV DX,11
-    IN AL,DX
-    CMP AL,4
-    JC RobotSinBit2             ; se quitan los bits 2 y 1 para dejar solo el bit 0 (ocupado)
-    SUB AL,4
-RobotSinBit2:
-    CMP AL,2
-    JC RobotSinBit1
-    SUB AL,2
-RobotSinBit1:
-    CMP AL,1
-    JE EsperarRobotLibre        ; bit 0 encendido: sigue ocupado
+    CALL EsperarRobotLibre
     RET
 EnviarComandoRobot ENDP
 
-; Pausa corta para que el Robot alcance a empezar el comando
+EsperarRobotLibre PROC
+    PUSH SI
+    MOV SI,60000
+RobotLeerEstado:
+    MOV DX,11
+    IN AL,DX
+    CMP AL,4
+    JC RobotSinBit2
+    SUB AL,4
+RobotSinBit2:
+    CMP AL,2
+    JC RobotLibre
+    SUB SI,1
+    CMP SI,0
+    JNE RobotLeerEstado
+RobotLibre:
+    POP SI
+    RET
+EsperarRobotLibre ENDP
+
 EsperarUnMomento PROC
-    MOV CX,3000
+    MOV CX,300
 EsperarVuelta:
     SUB CX,1
     CMP CX,0
     JNE EsperarVuelta
     RET
 EsperarUnMomento ENDP
+
 
 END Inicio

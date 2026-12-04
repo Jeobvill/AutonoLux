@@ -9,6 +9,7 @@ uses Classes;
 function RutaArchivo(const Nombre: string): string;
 function RaizDatos: string;
 procedure CrearArbolCarpetas;
+procedure ReiniciarDatos;
 { config.txt (Sergio): lineas "Opcion N: valor", igual que escribe Configuracion.asm.
   1 espera(min) 2 aforo 3 watts/lampara 4 tarifa 5 horario 6 sensibilidad }
 function ConfigValor(N: Integer): string;
@@ -116,6 +117,19 @@ begin
   ForceDirectories(RaizDatos + 'Axel');
   ForceDirectories(RaizDatos + 'Daniel');
   ForceDirectories(RaizDatos + 'Jesus');
+end;
+
+{ Al abrir AutonoLux todo empieza en cero: se borran los datos de la prueba anterior
+  (sala, zonas, luces, temperatura y acumulados). Los programas de Emu los vuelven a crear. }
+procedure ReiniciarDatos;
+const
+  ARCHIVOS: array[0..7] of string = ('visitantes.txt', 'mapa.txt', 'iluminacion.txt',
+    'temperatura.txt', 'ocupada.txt', 'consumo_acum.txt', 'calor_acum.txt', 'eventos.txt');
+var
+  i: Integer;
+begin
+  for i := 0 to High(ARCHIVOS) do
+    DeleteFile(RutaArchivo(ARCHIVOS[i]));
 end;
 
 function ConfigDefecto(N: Integer): string;

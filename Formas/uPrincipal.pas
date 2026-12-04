@@ -268,6 +268,7 @@ procedure TfrmPrincipal.FormShow(Sender: TObject);
 begin
   AgregarMenus;
   CrearArbolCarpetas;
+  ReiniciarDatos;
   CargarConsumo;
   CargarCalor;
   PedirLogin;

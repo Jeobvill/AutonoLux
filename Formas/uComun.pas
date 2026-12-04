@@ -119,17 +119,41 @@ begin
   ForceDirectories(RaizDatos + 'Jesus');
 end;
 
-{ Al abrir AutonoLux todo empieza en cero: se borran los datos de la prueba anterior
-  (sala, zonas, luces, temperatura y acumulados). Los programas de Emu los vuelven a crear. }
+{ Al abrir AutonoLux todo empieza en cero. Lo de la sesion anterior (sala, zonas, luces,
+  temperatura y acumulados) se guarda al final de Historial\<archivo>, separado por una linea
+  con la fecha, y el archivo vivo se borra. Los programas de Emu lo vuelven a crear. }
 procedure ReiniciarDatos;
 const
   ARCHIVOS: array[0..7] of string = ('visitantes.txt', 'mapa.txt', 'iluminacion.txt',
     'temperatura.txt', 'ocupada.txt', 'consumo_acum.txt', 'calor_acum.txt', 'eventos.txt');
 var
   i: Integer;
+  Viejo, Historia: TStringList;
+  Destino: string;
 begin
+  ForceDirectories(RaizDatos + 'Historial');
   for i := 0 to High(ARCHIVOS) do
-    DeleteFile(RutaArchivo(ARCHIVOS[i]));
+    if FileExists(RutaArchivo(ARCHIVOS[i])) then
+    begin
+      Viejo := TStringList.Create;
+      Historia := TStringList.Create;
+      try
+        Destino := RaizDatos + 'Historial\' + ARCHIVOS[i];
+        if FileExists(Destino) then Historia.LoadFromFile(Destino);
+        Viejo.LoadFromFile(RutaArchivo(ARCHIVOS[i]));
+        if Viejo.Count > 0 then
+        begin
+          Historia.Add('==== Sesion ' + FormatDateTime('dd/mm/yyyy hh:nn', Now) + ' ====');
+          Historia.AddStrings(Viejo);
+          Historia.Add('');
+          Historia.SaveToFile(Destino);
+        end;
+      finally
+        Viejo.Free;
+        Historia.Free;
+      end;
+      DeleteFile(RutaArchivo(ARCHIVOS[i]));
+    end;
 end;
 
 function ConfigDefecto(N: Integer): string;

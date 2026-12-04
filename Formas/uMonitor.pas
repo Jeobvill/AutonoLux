@@ -77,7 +77,8 @@ var
   Pers, Luz, Inten: array[0..5] of Integer;
   i, ocup, pers_t, sala: Integer;
   V, Oc: TStringList;
-  h, m, sg, ms, ini, mins: Integer;
+  h, m, sg, ms: Word;
+  ini, mins: Integer;
 begin
   { Datos reales: mapa.txt (personas) e iluminacion.txt (luz), que escriben Mapa.asm e Iluminacion.asm }
   LeerPersonasMapa(Pers);

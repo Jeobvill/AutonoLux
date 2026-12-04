@@ -144,8 +144,18 @@ var
 begin
   Result := 2; // por defecto: usuario o clave incorrectos
 
+  { Si es la primera vez en este equipo, se crea el mismo usuario que crea Login.asm }
   if not FileExists(ARCH_USUARIOS) then
-    Exit;
+  begin
+    ForceDirectories(ExtractFilePath(ARCH_USUARIOS));
+    Lista := TStringList.Create;
+    try
+      Lista.Add('ADMIN,1234');
+      Lista.SaveToFile(ARCH_USUARIOS);
+    finally
+      Lista.Free;
+    end;
+  end;
 
   Lista := TStringList.Create;
   try

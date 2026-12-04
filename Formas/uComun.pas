@@ -67,8 +67,9 @@ uses SysUtils, Windows, ShellAPI, Dialogs, StrUtils;
   (igual que la ruta que usa el proyecto de Veliz: C:\emu8086\vdrive\C\...). }
 function CarpetaEmu: string;
 const
-  RUTAS: array[0..3] of string = ('C:\LI\lemu8086\emu8086\', 'C:\emu8086\',
-    'C:\Program Files (x86)\emu8086\', 'C:\Program Files\emu8086\');
+  RUTAS: array[0..7] of string = ('C:\LI\lemu8086\emu8086\', 'C:\emu8086\', 'C:\LI\emu8086\',
+    'C:\Program Files (x86)\emu8086\', 'C:\Program Files\emu8086\',
+    'D:\emu8086\', 'D:\LI\emu8086\', 'C:\Program Files (x86)\emu8086 v4.08\');
 var
   i: Integer;
 begin

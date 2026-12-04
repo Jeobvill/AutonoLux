@@ -1,6 +1,0 @@
-Villa Campos Jesús Obed
-
-Emu8086: Mapa.asm, Iluminacion.asm y Contador.asm.
-Delphi: uMapa, uIluminacion, uContador y uCalcJesus (coprocesador).
-
-no se pudo enviar el sistema completo porque el archivo.zip era muy grande para el espacio en eve

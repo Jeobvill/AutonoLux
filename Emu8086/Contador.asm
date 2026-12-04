@@ -105,6 +105,7 @@ ContadorErrorCrear:
     RASTREO
     RET
 ContadorIniciar:
+    CALL LiberarZonasMapa
     MOV MensajeContador,0
     MOV TipoDeEvento,'I'
     CALL RegistrarVisita
@@ -291,6 +292,8 @@ EntradaGuardar:
 RegistrarEntrada ENDP
 
 PersonasEnZonas PROC
+    MOV AX,ID
+    PUSH AX
     MOV ZonasContadas,0
     ABRIR_ARCHIVO RutaMapa,0
     JC FinPersonasEnZonas
@@ -324,6 +327,8 @@ ZonaSalta:
     CMP BP,6
     JNE ZonaSiguienteLectura
 FinPersonasEnZonas:
+    POP AX
+    MOV ID,AX
     RET
 PersonasEnZonas ENDP
 
@@ -465,11 +470,15 @@ ReiniciarContador PROC
     MOV SalidasDelDia,0
     MOV PicoDelDia,0
     CALL LiberarZonasMapa
+    MOV TipoDeEvento,'I'
+    CALL RegistrarVisita
     MOV MensajeContador,4
     RET
 ReiniciarContador ENDP
 
 LiberarZonasMapa PROC
+    MOV AX,ID
+    PUSH AX
     ABRIR_ARCHIVO RutaMapa,0
     JC FinLiberarZonas
     LEER_ARCHIVO 1872,BufferMapa,ID
@@ -493,6 +502,8 @@ LiberarSiguiente:
     ESCRIBIR_ARCHIVO ID,1872,BufferMapa
     CERRAR_ARCHIVO ID
 FinLiberarZonas:
+    POP AX
+    MOV ID,AX
     RET
 LiberarZonasMapa ENDP
 

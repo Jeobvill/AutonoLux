@@ -14,8 +14,8 @@ type
     rgPeriodo: TRadioGroup;
     ggPresion: TGauge;
     lblMasConc: TLabel;
-    btnVerEmu: TBitBtn;
-    btnVolver: TBitBtn;
+    btnVerEmu: TPanel;
+    btnVolver: TPanel;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure rgPeriodoClick(Sender: TObject);

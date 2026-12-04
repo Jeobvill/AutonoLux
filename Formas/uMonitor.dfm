@@ -108,50 +108,58 @@ object frmMonitor: TfrmMonitor
       RowCount = 7
       TabOrder = 0
     end
-    object btnMapa: TBitBtn
+    object btnMapa: TPanel
       Left = 16
       Top = 340
       Width = 170
       Height = 36
       Caption = 'Mapa biblioteca'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 1
       StyleElements = [seClient, seBorder]
       OnClick = btnMapaClick
     end
-    object btnVerEmu: TBitBtn
+    object btnVerEmu: TPanel
       Left = 200
       Top = 340
       Width = 130
       Height = 36
       Caption = 'Ver emu'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 2
       StyleElements = [seClient, seBorder]
       OnClick = btnVerEmuClick
     end
-    object btnVolver: TBitBtn
+    object btnVolver: TPanel
       Left = 344
       Top = 340
       Width = 130
       Height = 36
-      Cancel = True
       Caption = 'Volver'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 3
       StyleElements = [seClient, seBorder]

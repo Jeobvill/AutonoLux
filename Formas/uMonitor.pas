@@ -18,9 +18,9 @@ type
     lblTemp: TLabel;
     lblEstadoTemp: TLabel;
     tmrRefresh: TTimer;
-    btnMapa: TBitBtn;
-    btnVerEmu: TBitBtn;
-    btnVolver: TBitBtn;
+    btnMapa: TPanel;
+    btnVerEmu: TPanel;
+    btnVolver: TPanel;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure tmrRefreshTimer(Sender: TObject);

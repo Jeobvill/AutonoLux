@@ -69,130 +69,153 @@ object frmBitacora: TfrmBitacora
         'Zona 5'
         'Zona 6')
     end
-    object btnFiltrar: TBitBtn
+    object btnFiltrar: TPanel
       Left = 180
       Top = 12
       Width = 110
       Height = 30
       Caption = 'Filtrar'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 2
       StyleElements = [seClient, seBorder]
       OnClick = btnFiltrarClick
     end
-    object btnAnt: TBitBtn
+    object btnAnt: TPanel
       Left = 16
       Top = 326
       Width = 130
       Height = 36
       Caption = 'Anterior'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 3
       StyleElements = [seClient, seBorder]
       OnClick = btnAntClick
     end
-    object btnSig: TBitBtn
+    object btnSig: TPanel
       Left = 158
       Top = 326
       Width = 130
       Height = 36
       Caption = 'Siguiente'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 4
       StyleElements = [seClient, seBorder]
       OnClick = btnSigClick
     end
-    object btnAgregar: TBitBtn
+    object btnAgregar: TPanel
       Left = 300
       Top = 326
       Width = 130
       Height = 36
       Caption = 'Agregar'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 5
       StyleElements = [seClient, seBorder]
       OnClick = btnAgregarClick
     end
-    object btnRonda: TBitBtn
+    object btnRonda: TPanel
       Left = 16
       Top = 376
       Width = 130
       Height = 36
       Caption = 'Ronda Robot'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 6
       StyleElements = [seClient, seBorder]
       OnClick = btnRondaClick
     end
-    object btnImprimir: TBitBtn
+    object btnImprimir: TPanel
       Left = 158
       Top = 376
       Width = 130
       Height = 36
       Caption = 'Imprimir'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 7
       StyleElements = [seClient, seBorder]
       OnClick = btnImprimirClick
     end
-    object btnVerEmu: TBitBtn
+    object btnVerEmu: TPanel
       Left = 300
       Top = 376
       Width = 130
       Height = 36
       Caption = 'Ver emu'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 8
       StyleElements = [seClient, seBorder]
       OnClick = btnVerEmuClick
     end
-    object btnVolver: TBitBtn
+    object btnVolver: TPanel
       Left = 442
       Top = 376
       Width = 130
       Height = 36
-      Cancel = True
       Caption = 'Volver'
+      Color = 10569485
+      Cursor = crHandPoint
+      ParentBackground = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clYellow
       Font.Height = -13
       Font.Name = 'Tahoma'
-      Font.Style = []
+      Font.Style = [fsBold]
       ParentFont = False
       TabOrder = 9
       StyleElements = [seClient, seBorder]

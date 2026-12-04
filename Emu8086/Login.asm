@@ -3,7 +3,7 @@
 ; Guardar como: Login.asm
 ; Pantalla: Acceso al sistema (LCD). Lee usuarios.txt y escribe login_out.txt.
 ; Programa independiente: se compila a Login.exe (emu8086).
-; Necesita Biblioteca.txt y Lcd.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Dispositivos.asm y Dispositivos_Datos.asm en la misma carpeta.
 ; Codigo de salida: 0 entro, 1 salio con ESC, 3 acceso bloqueado.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
@@ -82,8 +82,7 @@ LoginRen20         DB "|                                                        
 LoginRen21         DB "|--------------------------------------------------------------------------|"
 LoginRen22         DB "|  Instituto Tecnologico de Tepic                Lenguajes de Interfaz 2026|"
 
-LcdTitulo         DB "AUTONOLUX        ",0
-LcdBloqueo        DB "Acceso bloqueado ",0
+INCLUDE Dispositivos_Datos.asm
 
 .CODE
 Inicio:
@@ -429,6 +428,6 @@ CopiarLetraUsuario:
     RET
 CopiarUsuarioAlLcd ENDP
 
-INCLUDE Lcd.asm
+INCLUDE Dispositivos.asm
 
 END Inicio

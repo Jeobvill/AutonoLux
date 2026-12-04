@@ -3,7 +3,7 @@
 ; Guardar como: Reporte.asm
 ; Pantalla: Reporte del dia (LCD e Impresora). Escribe reporte.txt.
 ; Programa independiente: se compila a Reporte.exe (emu8086).
-; Necesita Biblioteca.txt, Lcd.asm, Decenas.asm, Copiar.asm y EstadoLuces.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Dispositivos.asm, Dispositivos_Datos.asm, Copiar.asm y EstadoLuces.asm en la misma carpeta.
 ; Los valores del resumen se calculan al abrir: visitantes.txt, mapa.txt, iluminacion.txt, config.txt y la fecha/hora de DOS.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
@@ -160,7 +160,7 @@ AhorroPorcentaje  DW 0
 OffsetsPersonas   DW 872,896,920,1262,1286,1310
 PorcentajeZonas   DB 0,17,33,50,67,83,100
 
-LcdGuardado       DB "Reporte guardado ",0
+INCLUDE Dispositivos_Datos.asm
 
 .CODE
 Inicio:
@@ -661,7 +661,7 @@ PonerNum1 ENDP
 
 PonerNum2 PROC
     MOV AH,0
-    CALL SepararDecenas
+    AAM
     ADD AX,3030H
     MOV [DI],AH
     MOV [DI+1],AL
@@ -785,9 +785,8 @@ ArmarReporte PROC
     RET
 ArmarReporte ENDP
 
-INCLUDE Lcd.asm
+INCLUDE Dispositivos.asm
 
-INCLUDE Decenas.asm
 INCLUDE Copiar.asm
 INCLUDE EstadoLuces.asm
 

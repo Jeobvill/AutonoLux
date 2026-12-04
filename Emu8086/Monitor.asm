@@ -5,7 +5,7 @@
 ; mapa.txt, iluminacion.txt y config.txt. Escribe ocupada.txt y temperatura.txt.
 ; Si hay alerta de temperatura, la agrega a bitacora.txt.
 ; Programa independiente: se compila a Monitor.exe (emu8086).
-; Necesita Biblioteca.txt, Sincronia.asm, Copiar.asm, Dividir.asm, Decenas.asm y EstadoLuces.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Sincronia.asm, Copiar.asm y EstadoLuces.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 #start=thermometer.exe#
@@ -45,7 +45,6 @@ AhoraMinuto       DB 0
 CambioOcupada     DB 0
 BytesLeidos       DW 0
 MinutosInicio     DW 0
-ResiduoDiv        DW 0
 PlantillaLuz      DB "Zona 1 modo A luz 0 int 100%",13,10
 BufferLogIlum     DB 1800 DUP(0)
 BytesLog          DW 0
@@ -228,7 +227,7 @@ PintarDatosEnVivo PROC
     MOV BX,100
     MUL BX
     MOV BX,Aforo
-    CALL Dividir
+    DIV BX
     LEA DI,TextoNum3
     MOV CX,3
     CALL PonerNum
@@ -419,7 +418,8 @@ PonerNum PROC
     SUB DI,1
     MOV BX,10
 NumSiguiente:
-    CALL Dividir
+    XOR DX,DX
+    DIV BX
     ADD DL,'0'
     MOV [DI],DL
     SUB DI,1
@@ -604,7 +604,8 @@ FilaTiempoCero:
     MOV AX,0
 FilaTiempoFormato:
     MOV BX,60
-    CALL Dividir
+    XOR DX,DX
+    DIV BX
     MOV MinutosTemp,DX
     MOV CX,2
     CALL PonerNum
@@ -637,7 +638,7 @@ ActualizarSemaforo PROC
     MOV BX,100
     MUL BX
     MOV BX,Aforo
-    CALL Dividir
+    DIV BX
     CMP AX,50
     JC SemaforoEnVerde
     CMP AX,80
@@ -743,14 +744,14 @@ HoraEnTexto PROC
     INT 21H
     PUSH CX
     MOV AL,CH
-    CALL SepararDecenas
+    AAM
     ADD AX,3030H
     MOV [DI],AH
     MOV [DI+1],AL
     MOV BYTE PTR [DI+2],':'
     POP CX
     MOV AL,CL
-    CALL SepararDecenas
+    AAM
     ADD AX,3030H
     MOV [DI+3],AH
     MOV [DI+4],AL
@@ -760,8 +761,6 @@ HoraEnTexto ENDP
 
 INCLUDE Sincronia.asm
 INCLUDE Copiar.asm
-INCLUDE Dividir.asm
-INCLUDE Decenas.asm
 INCLUDE EstadoLuces.asm
 
 END Inicio

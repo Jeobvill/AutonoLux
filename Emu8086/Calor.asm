@@ -3,7 +3,7 @@
 ; Guardar como: Calor.asm
 ; Pantalla: Mapa de calor (Pressure Guage). Lee calor.txt.
 ; Programa independiente: se compila a Calor.exe (emu8086).
-; Necesita Biblioteca.txt y Sincronia.asm, Copiar.asm y Dividir.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Sincronia.asm y Copiar.asm en la misma carpeta.
 ; El Pressure Guage es del Emulation Kit (Virtual Devices > Emulation Kit).
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
@@ -30,7 +30,6 @@ Mes               DW 6 DUP(0)
 HistLeido         DB 26 DUP(0)
 Snap              DW 6 DUP(0)
 TotalCalor        DW 0
-ResiduoDiv        DW 0
 ValorFila         DW 0
 PctFila           DW 0
 PctMax            DW 0
@@ -265,7 +264,8 @@ PonerNum PROC
     SUB DI,1
     MOV BX,10
 NumSiguiente:
-    CALL Dividir
+    XOR DX,DX
+    DIV BX
     ADD DL,'0'
     MOV [DI],DL
     SUB DI,1
@@ -321,14 +321,10 @@ ActualizarHistorial PROC
     MOV AH,2Ah
     INT 21H
     MOV AL,DL
-    MOV CL,0
-SemanaCiclo:
-    CMP AL,7
-    JC SemanaListo
-    SUB AL,7
-    ADD CL,1
-    JMP SemanaCiclo
-SemanaListo:
+    MOV AH,0
+    MOV BL,7
+    DIV BL
+    MOV CL,AL
     MOV AL,DH
     MOV BL,10
     MUL BL
@@ -396,7 +392,7 @@ FilaSiguiente:
     MOV BX,100
     MUL BX
     MOV BX,TotalCalor
-    CALL Dividir
+    DIV BX
     MOV PctFila,AX
 PorcentajeListo:
     MOV AX,76
@@ -412,14 +408,10 @@ PorcentajeListo:
     PUSH DI
     ADD DI,33
     MOV AX,PctFila
-    MOV DX,0
-BarraCiclo:
-    CMP AX,5
-    JC BarraListo
-    SUB AX,5
-    ADD DX,1
-    JMP BarraCiclo
-BarraListo:
+    MOV BL,5
+    DIV BL
+    MOV AH,0
+    MOV DX,AX
     MOV CX,20
 BarraSiguiente:
     CMP DX,0
@@ -477,6 +469,5 @@ EscribirPressureGuage ENDP
 
 INCLUDE Sincronia.asm
 INCLUDE Copiar.asm
-INCLUDE Dividir.asm
 
 END Inicio

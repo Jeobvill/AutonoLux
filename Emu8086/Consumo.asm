@@ -3,7 +3,7 @@
 ; Guardar como: Consumo.asm
 ; Pantalla: Consumo energetico (LED_Display). Lee consumo.txt.
 ; Programa independiente: se compila a Consumo.exe (emu8086).
-; Necesita Biblioteca.txt, Led.asm, Motor.asm, Sincronia.asm, Copiar.asm, Dividir.asm y EstadoLuces.asm en la misma carpeta.
+; Necesita Biblioteca.txt, Dispositivos.asm, Dispositivos_Datos.asm, Sincronia.asm, Copiar.asm y EstadoLuces.asm en la misma carpeta.
 ; Teclas en MAYUSCULAS.
 ;*********************************************************
 #start=led_display.exe#
@@ -56,7 +56,6 @@ ZonasEnc          DW 0
     WattsLampara      DW 18
     PorcentajeZonas   DB 0,17,33,50,67,83,100
 
-ResiduoDiv        DW 0
 mulN1             DW 0
 mulN2             DW 0
 mulR              DW 0
@@ -94,13 +93,7 @@ TextoConsumo       DB "+========================================================
                   DB "| [ESC] Volver                                                             |",13,10
                   DB "+==========================================================================+",13,10
 
-PuertoLedDisplay  DW 199
-DigitosLed        DB 0,0,0,0
-SegmentosLed      DB 3Fh,06h,5Bh,4Fh,66h,6Dh,7Dh,07h,7Fh,6Fh
-SecuenciaMotor    DB 03h,06h,0Ch,09h
-PosicionPaso      DB 0
-DireccionMotor    DB 0
-RetardoMotor      DW 3000
+INCLUDE Dispositivos_Datos.asm
 
 .CODE
 Inicio:
@@ -327,7 +320,8 @@ PonerNum PROC
     SUB DI,1
     MOV BX,10
 NumSiguiente:
-    CALL Dividir
+    XOR DX,DX
+    DIV BX
     ADD DL,'0'
     MOV [DI],DL
     SUB DI,1
@@ -379,7 +373,7 @@ FilaConsumoSiguiente:
     MUL WattsLampara
     MUL IntFila
     MOV BX,100
-    CALL Dividir
+    DIV BX
     MOV PotFila,AX
     ADD TotalPot,AX
 FilaConsumoApagada:
@@ -550,11 +544,9 @@ FinConvertir:
     RET
 ConvertirATexto ENDP
 
-INCLUDE Led.asm
-INCLUDE Motor.asm
+INCLUDE Dispositivos.asm
 INCLUDE Sincronia.asm
 INCLUDE Copiar.asm
-INCLUDE Dividir.asm
 INCLUDE EstadoLuces.asm
 
 END Inicio

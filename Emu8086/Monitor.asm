@@ -476,8 +476,7 @@ OcupadaPlantilla:
     LEA SI,PlantillaOcupada
     LEA DI,BufferOcupada
     MOV CX,42
-    CLD
-    REP MOVSB
+    CALL CopiarTexto
     MOV CambioOcupada,1
 OcupadaProcesar:
     MOV BP,0
@@ -570,8 +569,7 @@ FilaMonitorSiguiente:
     LEA SI,TextoOcupada
 FilaEstadoListo:
     MOV CX,7
-    CLD
-    REP MOVSB
+    CALL CopiarTexto
     POP DI
     MOV BX,BP
     ADD BX,BX
@@ -590,7 +588,7 @@ FilaEstadoListo:
     LEA SI,TextoLuzOn
 FilaLuzListo:
     MOV CX,3
-    REP MOVSB
+    CALL CopiarTexto
     POP DI
     PUSH DI
     ADD DI,54
@@ -600,7 +598,7 @@ FilaLuzListo:
     JNE FilaConTiempo
     LEA SI,TextoSinTiempo
     MOV CX,7
-    REP MOVSB
+    CALL CopiarTexto
     JMP FilaTiempoListo
 FilaConTiempo:
     MOV AX,7
@@ -768,5 +766,16 @@ HoraEnTexto PROC
     MOV [DI+4],AL
     RET
 HoraEnTexto ENDP
+
+CopiarTexto PROC
+    MOV AL,[SI]
+    MOV [DI],AL
+    ADD SI,1
+    ADD DI,1
+    SUB CX,1
+    CMP CX,0
+    JNE CopiarTexto
+    RET
+CopiarTexto ENDP
 
 END Inicio

@@ -31,6 +31,7 @@ BotonesLeidos     DB 0
 RutaMapa          DB "C:\AutonoLux\Jesus\mapa.txt",0
 BufferMapa        DB 1872 DUP(0)
 OffsetsPersonas   DW 872,896,920,1262,1286,1310
+OffsetsMarca      DW 867,891,915,1257,1281,1305
 ZonasContadas     DW 0
 
 restaN1           DB 0
@@ -43,7 +44,7 @@ TextoNumero       DB "000"
 MensajeErrorArchivo DB "No se pudo abrir el archivo. Pulse una tecla.$"
 TextoSalaLlena    DB "Aforo maximo alcanzado. No puede entrar nadie mas.  "
 TextoSalaVacia    DB "La sala esta vacia. No puede salir nadie.           "
-TextoZonasConGente DB "Hay personas en zonas del Mapa: liberelas para salir"
+TextoZonasConGente DB "Libere zonas: apague su switch en el Mapa y pulse S "
 TextoReiniciado   DB "Contadores reiniciados.                             "
 
 TextoEvento       DB "Evento "
@@ -439,9 +440,37 @@ ReiniciarContador PROC
     MOV EntradasDelDia,0
     MOV SalidasDelDia,0
     MOV PicoDelDia,0
+    CALL LiberarZonasMapa
     MOV MensajeContador,4
     RET
 ReiniciarContador ENDP
+
+LiberarZonasMapa PROC
+    ABRIR_ARCHIVO RutaMapa,0
+    JC FinLiberarZonas
+    LEER_ARCHIVO 1872,BufferMapa,ID
+    CERRAR_ARCHIVO ID
+    MOV BP,0
+LiberarSiguiente:
+    MOV BX,BP
+    ADD BX,BX
+    MOV SI,OffsetsPersonas[BX]
+    MOV BufferMapa[SI],'0'
+    MOV BufferMapa[SI+1],'0'
+    MOV BufferMapa[SI+2],'0'
+    MOV SI,OffsetsMarca[BX]
+    MOV BufferMapa[SI],' '
+    ADD BP,1
+    CMP BP,6
+    JNE LiberarSiguiente
+    CREAR_ARCHIVO RutaMapa,32
+    MOV ID,AX
+    JC FinLiberarZonas
+    ESCRIBIR_ARCHIVO ID,1872,BufferMapa
+    CERRAR_ARCHIVO ID
+FinLiberarZonas:
+    RET
+LiberarZonasMapa ENDP
 
 EscribirSieteSegmentos PROC
     MOV DX,2030h

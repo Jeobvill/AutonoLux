@@ -36,6 +36,8 @@ FuenteDigitos     DB 00h,42h,7Fh,40h,00h
                   DB 18h,14h,12h,7Fh,10h
                   DB 27h,45h,45h,45h,39h
                   DB 3Ch,4Ah,49h,49h,30h
+                  DB 27h,45h,45h,45h,39h
+                  DB 3Ch,4Ah,49h,49h,30h
 
 TextoNumero       DB "000"
 MensajeErrorArchivo DB "No se pudo abrir el archivo. Pulse una tecla.$"

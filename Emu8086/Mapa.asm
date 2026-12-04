@@ -121,6 +121,7 @@ MapaAbierto:
     LEER_ARCHIVO 1872,BufferMapa,ID
     JC ErrorAlLeerMapa
     CERRAR_ARCHIVO ID
+    CALL CargarOcupacion
     CALL DibujarMapa
 MapaEsperarTecla:
     CALL ActualizarMapa
@@ -151,6 +152,28 @@ ErrorAlLeerMapa:
     RASTREO
     RET
 MostrarMapa ENDP
+
+CargarOcupacion PROC
+    MOV BX,0
+CargarSiguiente:
+    MOV SI,BX
+    ADD SI,SI
+    MOV DI,OffsetPersonas[SI]
+    MOV AL,BufferMapa[DI+2]
+    SUB AL,'0'
+    JNC CargarGuardar
+    MOV AL,0
+CargarGuardar:
+    CMP AL,10
+    JC CargarListo
+    MOV AL,0
+CargarListo:
+    MOV OcupacionPorZona[BX],AL
+    ADD BX,1
+    CMP BX,6
+    JNE CargarSiguiente
+    RET
+CargarOcupacion ENDP
 
 CrearMapaInicial PROC
     CREAR_ARCHIVO RutaMapa,32

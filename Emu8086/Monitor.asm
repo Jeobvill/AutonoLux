@@ -71,8 +71,6 @@ TextoTermometroNormal DB "NORMAL "
 TextoTermometroAlerta DB "ALERTA "
 MensajeErrorArchivo DB "No se pudo abrir el archivo. Pulse una tecla.$"
 
-TeclasNormal      DB "| [R] Refrescar   [A] Probar alerta (calentador)   [ESC] Volver            |"
-TeclasPrueba      DB "| [R] Refrescar   [A] Fin de la prueba (calentador)   [ESC] Volver         |"
 
 TextoRegistroAlerta DB "| 00:00  -- Termometro          Alerta: temperatura alta        AUTO       |",13,10
 
@@ -119,7 +117,6 @@ ControlMonitor PROC
     CALL CrearMonitorInicial
     ABRIR_ARCHIVO RutaZonas,0
     JC ErrorAlLeerMonitor
-MonitorAbierto:
     LEER_ARCHIVO 1872,BufferMonitor,ID
     JC ErrorAlLeerMonitor
     CERRAR_ARCHIVO ID
@@ -188,12 +185,7 @@ DibujarMonitor PROC
     IMPCAD_COLOR BufferMonitor+1560,76,20,0,0,0,1Fh
     IMPCAD_COLOR BufferMonitor+1716,76,22,0,0,0,1Fh
     IMPCAD_COLOR BufferMonitor+1794,76,23,0,0,0,1Bh
-    CMP ModoPrueba,1
-    JE DibujarTeclasPrueba
-    IMPCAD_COLOR TeclasNormal,76,21,0,0,0,1Eh
-    RET
-DibujarTeclasPrueba:
-    IMPCAD_COLOR TeclasPrueba,76,21,0,0,0,1Ch
+    IMPCAD_COLOR BufferMonitor+1638,76,21,0,0,0,1Eh
     RET
 DibujarMonitor ENDP
 
